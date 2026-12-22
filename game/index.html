@@ -868,7 +868,8 @@ function pose(n, remain, journalUpTo) {
 }
 if (shot) {
   document.body.classList.add('shot');
-  if (shot === 'cover') { started = false; step = 0; totalSec = remainSec = 720; render(); }
+  if (shot === 'cover') { pose(6, 540);
+    msg('One lamp room, three locks: <b>keypad safe, anchor chain, dial door</b> — and the tide chart hides its clue in plain sight.'); }
   else if (shot === 'uv') {
     pose(5, 581); kpEntry = '381'; renderKp(); openModal('keypadModal');
     msg('Violet light on the tide chart: <b>3 · 8 · 1 · 4</b>. Now the safe.');
