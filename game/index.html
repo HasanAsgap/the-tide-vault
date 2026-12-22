@@ -53,14 +53,14 @@
     border-radius: 10px; padding: 0; }
   .hot:hover, .hot:focus-visible { border-color: rgba(255,217,138,.95);
     background: rgba(255,217,138,.10); outline: none; }
-  .hot .tag { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  .hot .tag { display:none; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
     background: rgba(3,14,26,.92); border: 1px solid #8a6a33; color: #ffd98a;
     font-size: 10px; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 8px;
     white-space: nowrap; pointer-events: none; }
   .hot.done .tag { color: #8fe3b0; border-color: #3f7d55; }
   .hot.next { border-color: rgba(127,212,255,.35); }
 
-  #msgBar { position: absolute; left: 14px; bottom: 62px; z-index: 25; max-width: 760px;
+  #msgBar { position: absolute; left: 14px; bottom: 62px; z-index: 25; max-width: 640px;
     background: rgba(3,14,26,.90); border: 1px solid #49677f; border-left: 4px solid #e8a93c;
     border-radius: 6px; padding: 7px 12px; font-size: 15px; line-height: 1.35; }
   #msgBar b { color: #ffd98a; }
@@ -89,9 +89,9 @@
   #journal .empty { color: #9fc3dd; font-size: 13px; }
 
   .veil { position: absolute; inset: 0; z-index: 60; display: none; place-items: center;
-    background: radial-gradient(760px 380px at 50% 42%, rgba(6,26,44,.55), rgba(2,9,18,.92)); }
+    background: radial-gradient(760px 380px at 50% 42%, rgba(255,190,90,.28), rgba(2,9,18,.62)); }
   .veil.open { display: grid; }
-  .card { width: 620px; text-align: center; background: rgba(4,18,32,.94);
+  .card { width: 620px; background: linear-gradient(180deg, rgba(38,64,86,.96), rgba(8,28,46,.96)); text-align: center; background: rgba(4,18,32,.94);
     border: 2px solid #8a6a33; border-radius: 14px; padding: 26px 38px 24px;
     box-shadow: 0 16px 50px rgba(0,0,0,.7); }
   .card .kicker { font-size: 11px; letter-spacing: 4px; color: #7fd4ff; }
@@ -108,7 +108,7 @@
   .bigBtn { font-size: 17px; padding: 11px 34px; margin-top: 12px; border-radius: 9px; }
 
   .modal { position: absolute; inset: 0; z-index: 50; display: none; place-items: center;
-    background: rgba(2,9,18,.55); }
+    background: rgba(2,9,18,.34); }
   .modal.open { display: grid; }
   .panel { background: linear-gradient(180deg, #1c344c, #0c2136); border: 2px solid #8a6a33;
     border-radius: 14px; padding: 18px 22px; text-align: center;
@@ -145,12 +145,12 @@
 <svg id="room" viewBox="0 0 1280 480" role="img" aria-label="Circular lamp room at the top of a storm-lashed lighthouse">
   <defs>
     <radialGradient id="wallG" cx="50%" cy="38%" r="75%">
-      <stop offset="0%" stop-color="#2e4d68"/><stop offset="55%" stop-color="#1a344c"/>
-      <stop offset="100%" stop-color="#0b1f33"/>
+      <stop offset="0%" stop-color="#3d6b8a"/><stop offset="55%" stop-color="#26506e"/>
+      <stop offset="100%" stop-color="#123550"/>
     </radialGradient>
     <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0d2c4a"/><stop offset="60%" stop-color="#14507c"/>
-      <stop offset="100%" stop-color="#1d6f9e"/>
+      <stop offset="0%" stop-color="#17507e"/><stop offset="60%" stop-color="#1f77a8"/>
+      <stop offset="100%" stop-color="#35a3c9"/>
     </linearGradient>
     <linearGradient id="brassG" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#f2cd7e"/><stop offset="55%" stop-color="#c98f2b"/>
@@ -228,8 +228,8 @@
 
   <!-- rotating lamp beam -->
   <g class="beamSpin">
-    <polygon points="640,86 1246,20 1246,150" fill="url(#beamG)" opacity=".5"/>
-    <polygon points="640,86 34,20 34,150" fill="url(#beamG)" opacity=".32"/>
+    <polygon points="640,86 1246,20 1246,150" fill="url(#beamG)" opacity=".72"/>
+    <polygon points="640,86 34,20 34,150" fill="url(#beamG)" opacity=".5"/>
   </g>
   <g id="lamp">
     <path d="M612 128 L626 78 H654 L668 128 Z" fill="url(#ironG)" stroke="#8a6a33" stroke-width="2"/>
@@ -329,7 +329,7 @@
 
   <!-- KEY 2 · anchor chain, centre -->
   <g id="chainStation">
-    <text x="640" y="206" text-anchor="middle" font-size="17" letter-spacing="3" fill="#ffd98a">ANCHOR CHAIN</text>
+    <text x="640" y="226" text-anchor="middle" font-size="17" letter-spacing="3" fill="#ffd98a" stroke="#123550" stroke-width="5" paint-order="stroke">ANCHOR CHAIN</text>
     <g id="chainHang" stroke="#aebfd0" stroke-width="5" fill="none">
       <path d="M640 168 V300"/>
       <g fill="none"><ellipse cx="640" cy="190" rx="9" ry="14"/><ellipse cx="640" cy="218" rx="9" ry="14"/>
@@ -393,12 +393,12 @@
   <!-- rising tide inside the room -->
   <g id="tideWater">
     <path id="tidePath" d="M0 470 q80-14 160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 V480 H0 Z"
-      fill="#0f5b86" opacity=".55"/>
+      fill="#1593c4" opacity=".82"/>
   </g>
 </svg>
 
 <div id="hud">
-  <div class="brand">THE TIDE VAULT<small>LIGHTHOUSE ESCAPE · 12 LOCKS</small></div>
+  <div class="brand">THE TIDE VAULT<small>LIGHTHOUSE ESCAPE · 3 LOCKS · 12 PUZZLES</small></div>
   <div class="meter"><b id="timer">12:00</b><span>TIME LEFT</span></div>
   <div class="meter" id="tideMeter"><b id="tidePct">0%</b><span>TIDE RISES</span></div>
   <div id="pips" aria-label="progress"></div>
@@ -423,7 +423,7 @@
 <button class="hot" type="button" data-act="projection" style="left:796px;top:196px;width:176px;height:84px" aria-label="Prism slot: project the symbols"><span class="tag">PRISM SLOT</span></button>
 <button class="hot" type="button" data-open="dial" style="left:1016px;top:258px;width:166px;height:150px" aria-label="Dial door: open the three rings close-up"><span class="tag">DIAL DOOR</span></button>
 
-<div id="msgBar" role="status" aria-live="polite">The storm has sealed the lamp room. Twelve locks stand between you and the dawn.</div>
+<div id="msgBar" role="status" aria-live="polite">The storm has sealed the lamp room. Three locks and twelve puzzles stand between you and the dawn.</div>
 <div id="journal"><h3>KEEPER'S JOURNAL</h3><ul id="journalList"></ul><p class="empty" id="journalEmpty">Nothing written yet. Every lock you open leaves a line here.</p></div>
 <div id="autotest"></div>
 
@@ -472,7 +472,7 @@
     <p>You are the relief keeper, locked in the lamp room as the tide climbs the tower.
        Work the room in order — tool, radio, violet light, safe, chain, prism —
        and turn the exit wheel before the water takes the stairs.</p>
-    <p class="chain">12 LOCKS · KEYPAD SAFE → ANCHOR CHAIN → DIAL DOOR · WRONG MOVES NEVER TRAP YOU</p>
+    <p class="chain">3 LOCKS · 12 PUZZLES · KEYPAD SAFE → ANCHOR CHAIN → DIAL DOOR · WRONG MOVES NEVER TRAP YOU</p>
     <div class="diffRow" id="diffRow">
       <button class="diff sel" type="button" data-min="12">CALM SEA<b>12:00</b></button>
       <button class="diff" type="button" data-min="10">STORM<b>10:00</b></button>
@@ -509,7 +509,7 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const errors = [];
 window.addEventListener('error', (e) => { errors.push(String(e.message || e.type)); });
 
-/* The twelve locks, in the only order the room allows. A wrong move is always
+/* The twelve puzzles, in the only order the room allows. A wrong move is always
    a no-op: it explains itself and changes nothing, so the room can never
    soft-lock. act() below is the single gate every input path goes through. */
 const ORDER = ['screwdriver','radio','battery','uv','chart','keypad','brasskey',
@@ -657,7 +657,7 @@ function render() {
   $('#timer').textContent = fmt(remainSec);
   const tide = totalSec > 0 ? Math.round(100 * (1 - remainSec / totalSec)) : 0;
   $('#tidePct').textContent = tide + '%';
-  const wy = 470 - tide * 0.55;
+  const wy = 470 - tide * 2.1;
   $('#tidePath').setAttribute('d',
     'M0 ' + wy + ' q80-14 160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 V480 H0 Z');
   $('#pips').innerHTML = ORDER.map((_, i) =>
@@ -741,7 +741,7 @@ function finish(won) {
       'giving the stairs back. The lamp, faithful as ever, turns behind you.'
     : 'Water takes the last stair and the lamp room goes dark and quiet. ' +
       'The keeper\'s note, somewhere, is still dry. Try the chain again.';
-  $('#endStats').textContent = 'LOCKS ' + step + '/12 · TIME LEFT ' + fmt(remainSec) +
+  $('#endStats').textContent = 'PUZZLES ' + step + '/12 · TIME LEFT ' + fmt(remainSec) +
     ' · WRONG MOVES ' + wrongCount + ' (NONE OF THEM TRAPPED YOU)';
   $('#endVeil').classList.add('open');
   if (!won) sfx.lose();
@@ -755,13 +755,13 @@ function reset(minutes) {
   closeModals();
   $('#endVeil').classList.remove('open');
   $('#pauseVeil').classList.remove('open');
-  msg('The storm has sealed the lamp room. Twelve locks stand between you and the dawn.');
+  msg('The storm has sealed the lamp room. Three locks and twelve puzzles stand between you and the dawn.');
   render();
 }
 function startGame() {
   started = true; reset(totalSec / 60);
   $('#startVeil').classList.remove('open');
-  msg('Twelve locks. Start with what a keeper would reach for first. <b>Hint (H)</b> if the sea is loud.');
+  msg('Three locks, twelve puzzles. Start with what a keeper would reach for first. <b>Hint (H)</b> if the sea is loud.');
   sfx.click(); render();
 }
 
@@ -868,8 +868,8 @@ function pose(n, remain, journalUpTo) {
 }
 if (shot) {
   document.body.classList.add('shot');
-  if (shot === 'cover') { pose(6, 540);
-    msg('One lamp room, three locks: <b>keypad safe, anchor chain, dial door</b> — and the tide chart hides its clue in plain sight.'); }
+  if (shot === 'cover') { pose(6, 360);
+    msg('Three locks: <b>keypad safe, anchor chain, dial door</b> — clue 3814 in plain sight.'); }
   else if (shot === 'uv') {
     pose(5, 581); kpEntry = '381'; renderKp(); openModal('keypadModal');
     msg('Violet light on the tide chart: <b>3 · 8 · 1 · 4</b>. Now the safe.');
@@ -885,7 +885,7 @@ if (shot) {
     $('#endTitle').textContent = 'YOU ARE OUT';
     $('#endText').textContent = 'You step onto the gallery as the storm breaks. ' +
       'Below, the tide is already giving the stairs back.';
-    $('#endStats').textContent = 'LOCKS 12/12 · TIME LEFT 03:07 · WRONG MOVES 0';
+    $('#endStats').textContent = 'PUZZLES 12/12 · TIME LEFT 03:07 · WRONG MOVES 0';
     $('#endVeil').classList.add('open'); render();
   }
 }

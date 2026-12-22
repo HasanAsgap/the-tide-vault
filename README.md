@@ -6,7 +6,7 @@
 
 A one-room escape game in a single HTML file. You are the relief keeper,
 locked in the circular lamp room at the top of a storm-lashed lighthouse
-while the tide climbs the tower. Work twelve locks in order and turn the
+while the tide climbs the tower. Work twelve puzzles through three locks in order and turn the
 exit wheel before the water takes the stairs.
 
 **The chain:** screwdriver → radio panel → battery → UV torch → tide-chart
