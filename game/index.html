@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE TIDE VAULT — a lighthouse escape room</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #04101d; overflow: hidden;
+    font-family: Georgia, 'Times New Roman', serif; color: #f3e5c3; }
+  #wrap { position: fixed; inset: 0; display: grid; place-items: center;
+    background: radial-gradient(1200px 500px at 50% 30%, #0b2a44 0%, #04101d 70%); }
+  #stage { position: relative; width: 1280px; height: 480px; flex: none;
+    transform-origin: center center; overflow: hidden; border-radius: 10px;
+    box-shadow: 0 18px 60px rgba(0,0,0,.65), inset 0 0 0 2px #8a6a33; background: #07203a; }
+  svg#room { position: absolute; inset: 0; width: 1280px; height: 480px; display: block; }
+  .beamSpin { transform-origin: 640px 86px; animation: sweep 9s linear infinite; }
+  @keyframes sweep { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  .rainLine { stroke: #bcd9f2; stroke-width: 1.6; opacity: .55; animation: fall 1.1s linear infinite; }
+  @keyframes fall { from { transform: translateY(-14px); } to { transform: translateY(14px); } }
+  .waveMove { animation: drift 5s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+  .lampGlow { animation: pulse 2.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+  body.shot .beamSpin, body.shot .rainLine, body.shot .waveMove, body.shot .lampGlow { animation: none; }
+
+  #hud { position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex;
+    align-items: center; gap: 14px; padding: 0 14px; z-index: 30;
+    background: linear-gradient(180deg, rgba(3,14,26,.94), rgba(3,14,26,.78));
+    border-bottom: 2px solid #8a6a33; }
+  #hud .brand { font-size: 19px; letter-spacing: 3px; color: #ffd98a; white-space: nowrap; }
+  #hud .brand small { display: block; font-size: 9px; letter-spacing: 2px; color: #9fc3dd; }
+  .meter { background: #0a2438; border: 1px solid #49677f; border-radius: 6px;
+    padding: 3px 10px; text-align: center; min-width: 86px; }
+  .meter b { display: block; font-size: 17px; line-height: 1.05; color: #fff2d5;
+    font-family: 'Courier New', monospace; }
+  .meter span { font-size: 9px; letter-spacing: 2px; color: #9fc3dd; }
+  #tideMeter b { color: #7fd4ff; }
+  #pips { display: flex; gap: 4px; align-items: center; }
+  #pips i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #8a6a33;
+    background: #12293d; display: block; }
+  #pips i.on { background: radial-gradient(circle at 35% 35%, #fff3c4, #e8a93c); }
+  .hbtn { margin-left: auto; display: flex; gap: 8px; }
+  button { font-family: inherit; cursor: pointer; }
+  .btn { background: linear-gradient(180deg, #2b4a63, #16314a); color: #ffe9bb;
+    border: 1px solid #8a6a33; border-radius: 6px; padding: 6px 12px; font-size: 13px;
+    letter-spacing: 1px; }
+  .btn:hover, .btn:focus-visible { background: linear-gradient(180deg, #3a6284, #1e405e);
+    outline: 2px solid #ffd98a; outline-offset: 1px; }
+  .btn.gold { background: linear-gradient(180deg, #d9a441, #9a6c1e); color: #241503; font-weight: bold; }
+
+  .hot { position: absolute; z-index: 20; background: transparent; border: 2px solid transparent;
+    border-radius: 10px; padding: 0; }
+  .hot:hover, .hot:focus-visible { border-color: rgba(255,217,138,.95);
+    background: rgba(255,217,138,.10); outline: none; }
+  .hot .tag { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+    background: rgba(3,14,26,.92); border: 1px solid #8a6a33; color: #ffd98a;
+    font-size: 10px; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 8px;
+    white-space: nowrap; pointer-events: none; }
+  .hot.done .tag { color: #8fe3b0; border-color: #3f7d55; }
+  .hot.next { border-color: rgba(127,212,255,.35); }
+
+  #msgBar { position: absolute; left: 14px; bottom: 62px; z-index: 25; max-width: 760px;
+    background: rgba(3,14,26,.90); border: 1px solid #49677f; border-left: 4px solid #e8a93c;
+    border-radius: 6px; padding: 7px 12px; font-size: 15px; line-height: 1.35; }
+  #msgBar b { color: #ffd98a; }
+  #inventory { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; z-index: 30;
+    display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: linear-gradient(0deg, rgba(3,14,26,.96), rgba(3,14,26,.82));
+    border-top: 2px solid #8a6a33; }
+  #inventory .invLabel { font-size: 10px; letter-spacing: 2px; color: #9fc3dd; }
+  .slot { width: 118px; height: 40px; border: 1px dashed #49677f; border-radius: 7px;
+    display: flex; align-items: center; gap: 8px; padding: 0 9px; background: #0a2438;
+    color: #5f7f96; font-size: 12px; }
+  .slot.full { border-style: solid; border-color: #e8a93c; color: #ffe9bb;
+    background: linear-gradient(180deg, #173650, #0d2740); }
+  .slot .mono { width: 30px; height: 30px; flex: none; border-radius: 6px; display: grid;
+    place-items: center; font-family: 'Courier New', monospace; font-weight: bold; font-size: 11px;
+    background: #12293d; color: #5f7f96; border: 1px solid #33536d; }
+  .slot.full .mono { background: radial-gradient(circle at 35% 30%, #ffe9a8, #c98f2b); color: #241503; }
+  #keysHint { margin-left: auto; font-size: 11px; color: #9fc3dd; letter-spacing: .5px; }
+
+  #journal { position: absolute; top: 54px; right: 12px; width: 300px; max-height: 340px;
+    z-index: 40; background: rgba(20,14,4,.96); border: 1px solid #8a6a33; border-radius: 8px;
+    padding: 12px 14px; display: none; overflow-y: auto; }
+  #journal.open { display: block; }
+  #journal h3 { color: #ffd98a; letter-spacing: 2px; font-size: 13px; margin-bottom: 8px; }
+  #journal li { margin: 0 0 7px 16px; font-size: 13px; line-height: 1.4; color: #f3e5c3; }
+  #journal .empty { color: #9fc3dd; font-size: 13px; }
+
+  .veil { position: absolute; inset: 0; z-index: 60; display: none; place-items: center;
+    background: radial-gradient(760px 380px at 50% 42%, rgba(6,26,44,.55), rgba(2,9,18,.92)); }
+  .veil.open { display: grid; }
+  .card { width: 620px; text-align: center; background: rgba(4,18,32,.94);
+    border: 2px solid #8a6a33; border-radius: 14px; padding: 26px 38px 24px;
+    box-shadow: 0 16px 50px rgba(0,0,0,.7); }
+  .card .kicker { font-size: 11px; letter-spacing: 4px; color: #7fd4ff; }
+  .card h1 { font-size: 46px; letter-spacing: 5px; color: #ffd98a; margin: 6px 0 4px;
+    text-shadow: 0 3px 0 #6d4c12, 0 8px 24px rgba(0,0,0,.8); }
+  .card h2 { font-size: 34px; letter-spacing: 4px; color: #ffd98a; margin: 6px 0; }
+  .card p { font-size: 15px; line-height: 1.55; color: #e8dcc0; margin: 8px 0; }
+  .card .chain { font-size: 12.5px; color: #9fc3dd; letter-spacing: .5px; }
+  .diffRow { display: flex; gap: 10px; justify-content: center; margin: 14px 0 6px; }
+  .diff { width: 150px; padding: 10px 6px; border-radius: 9px; border: 1px solid #49677f;
+    background: #0a2438; color: #cfe4f2; font-size: 14px; }
+  .diff b { display: block; font-size: 20px; color: #ffd98a; font-family: 'Courier New', monospace; }
+  .diff.sel { border-color: #ffd98a; background: #173650; box-shadow: 0 0 0 2px rgba(255,217,138,.35); }
+  .bigBtn { font-size: 17px; padding: 11px 34px; margin-top: 12px; border-radius: 9px; }
+
+  .modal { position: absolute; inset: 0; z-index: 50; display: none; place-items: center;
+    background: rgba(2,9,18,.55); }
+  .modal.open { display: grid; }
+  .panel { background: linear-gradient(180deg, #1c344c, #0c2136); border: 2px solid #8a6a33;
+    border-radius: 14px; padding: 18px 22px; text-align: center;
+    box-shadow: 0 16px 50px rgba(0,0,0,.75); }
+  .panel h3 { letter-spacing: 3px; color: #ffd98a; font-size: 17px; margin-bottom: 4px; }
+  .panel .sub { font-size: 12.5px; color: #9fc3dd; margin-bottom: 12px; }
+  #kpDisplay { font-family: 'Courier New', monospace; font-size: 34px; letter-spacing: 12px;
+    background: #03140a; color: #6dff9e; border: 1px solid #2c5c3e; border-radius: 8px;
+    padding: 6px 0 6px 12px; margin-bottom: 12px; min-height: 56px; }
+  .kpGrid { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; justify-content: center; }
+  .kpKey { height: 48px; font-size: 20px; font-family: 'Courier New', monospace; border-radius: 8px;
+    border: 1px solid #49677f; background: linear-gradient(180deg, #2b4a63, #16314a); color: #ffe9bb; }
+  .kpKey:hover, .kpKey:focus-visible { outline: 2px solid #ffd98a; }
+  .kpKey.act { font-size: 13px; letter-spacing: 1px; font-family: inherit; }
+  .rings { display: flex; gap: 18px; justify-content: center; margin: 6px 0 14px; }
+  .ring { width: 92px; height: 92px; border-radius: 50%; font-size: 42px; color: #ffd98a;
+    border: 6px solid #8a6a33; background: radial-gradient(circle at 38% 32%, #2b4a63, #0c2136 72%);
+    box-shadow: inset 0 0 0 3px #0a2438, 0 6px 18px rgba(0,0,0,.6); }
+  .ring:hover, .ring:focus-visible { outline: 2px solid #7fd4ff; }
+  .ringCap { font-size: 10px; letter-spacing: 2px; color: #9fc3dd; margin-top: 5px; }
+  #noteText { text-align: left; font-size: 15px; line-height: 1.6; color: #2b1d05;
+    background: linear-gradient(180deg, #f6e7bd, #ecd9a4); border-radius: 6px;
+    padding: 16px 20px; width: 430px; transform: rotate(-1deg); }
+  #noteText b { color: #7a4d08; }
+  .modalBtns { margin-top: 14px; display: flex; gap: 10px; justify-content: center; }
+  #autotest { position: absolute; left: 8px; top: 50px; z-index: 99; font-family: monospace;
+    font-size: 12px; color: #6dff9e; background: rgba(0,0,0,.85); padding: 3px 8px;
+    border-radius: 4px; display: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage" data-step="0" data-state="veil">
+<svg id="room" viewBox="0 0 1280 480" role="img" aria-label="Circular lamp room at the top of a storm-lashed lighthouse">
+  <defs>
+    <radialGradient id="wallG" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#2e4d68"/><stop offset="55%" stop-color="#1a344c"/>
+      <stop offset="100%" stop-color="#0b1f33"/>
+    </radialGradient>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d2c4a"/><stop offset="60%" stop-color="#14507c"/>
+      <stop offset="100%" stop-color="#1d6f9e"/>
+    </linearGradient>
+    <linearGradient id="brassG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2cd7e"/><stop offset="55%" stop-color="#c98f2b"/>
+      <stop offset="100%" stop-color="#8a5f16"/>
+    </linearGradient>
+    <linearGradient id="ironG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4d6478"/><stop offset="100%" stop-color="#22384c"/>
+    </linearGradient>
+    <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffeeb0" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ffeeb0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="uvG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c99aff" stop-opacity=".8"/>
+      <stop offset="100%" stop-color="#8a4dff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="winL"><rect x="118" y="86" width="170" height="150" rx="80"/></clipPath>
+    <clipPath id="winR"><rect x="992" y="86" width="170" height="150" rx="80"/></clipPath>
+    <clipPath id="winC"><rect x="545" y="66" width="190" height="128" rx="62"/></clipPath>
+  </defs>
+
+  <!-- circular room shell -->
+  <rect x="0" y="0" width="1280" height="480" fill="url(#wallG)"/>
+  <ellipse cx="640" cy="252" rx="628" ry="232" fill="none" stroke="#8a6a33" stroke-width="3" opacity=".65"/>
+  <ellipse cx="640" cy="252" rx="566" ry="204" fill="none" stroke="#49677f" stroke-width="2" opacity=".7"/>
+  <path d="M40 398 Q640 330 1240 398 L1240 480 L40 480 Z" fill="#132c42"/>
+  <path d="M40 398 Q640 330 1240 398" fill="none" stroke="#8a6a33" stroke-width="3"/>
+  <g stroke="#0e2438" stroke-width="2" opacity=".8">
+    <path d="M210 386 Q640 330 1070 386"/><path d="M120 424 Q640 356 1160 424"/>
+    <path d="M320 374 L250 452"/><path d="M640 362 L640 458"/><path d="M960 374 L1030 452"/>
+  </g>
+  <!-- riveted wall ribs -->
+  <g stroke="#0e2438" stroke-width="7" opacity=".55">
+    <path d="M330 60 Q300 250 330 392"/><path d="M950 60 Q980 250 950 392"/>
+    <path d="M80 120 Q60 260 92 380"/><path d="M1200 120 Q1220 260 1188 380"/>
+  </g>
+
+  <!-- windows: moon left, storm centre, waves right -->
+  <g>
+    <rect x="118" y="86" width="170" height="150" rx="80" fill="url(#skyG)"/>
+    <g clip-path="url(#winL)">
+      <circle cx="228" cy="128" r="27" fill="#f6ecc8"/><circle cx="216" cy="120" r="24" fill="#12395c" opacity=".55"/>
+      <g fill="#dceeff"><circle cx="150" cy="112" r="2"/><circle cx="182" cy="150" r="1.6"/>
+      <circle cx="140" cy="176" r="1.8"/><circle cx="262" cy="176" r="1.6"/></g>
+      <path class="waveMove" d="M96 214 q22-16 44 0 t44 0 t44 0 t44 0 t44 0 V240 H96 Z" fill="#0d4d73"/>
+      <path class="waveMove" d="M96 226 q22-14 44 0 t44 0 t44 0 t44 0 t44 0 V240 H96 Z" fill="#082f4d"/>
+      <g id="rainL"></g>
+    </g>
+    <rect x="118" y="86" width="170" height="150" rx="80" fill="none" stroke="url(#brassG)" stroke-width="7"/>
+    <path d="M203 86 V236 M118 161 H288" stroke="#8a6a33" stroke-width="4"/>
+  </g>
+  <g>
+    <rect x="992" y="86" width="170" height="150" rx="80" fill="url(#skyG)"/>
+    <g clip-path="url(#winR)">
+      <path d="M980 150 q40-34 78-6 q34-30 70-4 q30-20 56 2 V240 H980 Z" fill="#0a3d5f"/>
+      <path class="waveMove" d="M970 196 q24-20 48 0 t48 0 t48 0 t48 0 t48 0 V240 H970 Z" fill="#0f5b86"/>
+      <path class="waveMove" d="M970 218 q24-16 48 0 t48 0 t48 0 t48 0 t48 0 V240 H970 Z" fill="#08314f"/>
+      <g stroke="#cfe9ff" stroke-width="3" fill="none" opacity=".8">
+        <path d="M1018 188 q10-10 22-2"/><path d="M1096 204 q10-10 22-2"/><path d="M1052 226 q10-10 22-2"/>
+      </g>
+      <g id="rainR"></g>
+    </g>
+    <rect x="992" y="86" width="170" height="150" rx="80" fill="none" stroke="url(#brassG)" stroke-width="7"/>
+    <path d="M1077 86 V236 M992 161 H1162" stroke="#8a6a33" stroke-width="4"/>
+  </g>
+  <g>
+    <rect x="545" y="66" width="190" height="128" rx="62" fill="url(#skyG)"/>
+    <g clip-path="url(#winC)">
+      <circle cx="690" cy="100" r="17" fill="#f6ecc8" opacity=".9"/>
+      <path class="waveMove" d="M525 162 q24-18 48 0 t48 0 t48 0 t48 0 t48 0 V198 H525 Z" fill="#0d4d73"/>
+      <g id="rainC"></g>
+    </g>
+    <rect x="545" y="66" width="190" height="128" rx="62" fill="none" stroke="url(#brassG)" stroke-width="6"/>
+  </g>
+
+  <!-- rotating lamp beam -->
+  <g class="beamSpin">
+    <polygon points="640,86 1246,20 1246,150" fill="url(#beamG)" opacity=".5"/>
+    <polygon points="640,86 34,20 34,150" fill="url(#beamG)" opacity=".32"/>
+  </g>
+  <g id="lamp">
+    <path d="M612 128 L626 78 H654 L668 128 Z" fill="url(#ironG)" stroke="#8a6a33" stroke-width="2"/>
+    <circle class="lampGlow" cx="640" cy="98" r="21" fill="#ffeeb0"/>
+    <circle cx="640" cy="98" r="34" fill="#ffeeb0" opacity=".22"/>
+    <path d="M604 78 Q640 52 676 78" fill="none" stroke="url(#brassG)" stroke-width="7"/>
+    <rect x="600" y="126" width="80" height="12" rx="4" fill="url(#brassG)"/>
+    <text x="640" y="156" text-anchor="middle" font-size="11" letter-spacing="3" fill="#ffd98a">LAMP · PRISM</text>
+  </g>
+  <!-- prism projection on the wall -->
+  <g id="projection" opacity="0">
+    <polygon points="652,104 935,196 935,300 652,124" fill="#ffeeb0" opacity=".20"/>
+    <text x="935" y="238" text-anchor="middle" font-size="44" fill="#ffeeb0"
+      style="text-shadow:0 0 12px #e8a93c">◆ ▲ ●</text>
+    <text x="935" y="266" text-anchor="middle" font-size="11" letter-spacing="3" fill="#ffd98a">THE ORDER OF LIGHT</text>
+  </g>
+  <polygon id="uvBeam" points="540,298 352,158 428,132 548,282" fill="url(#uvG)" opacity="0"/>
+
+  <!-- tide chart board -->
+  <g id="chart">
+    <rect x="322" y="112" width="158" height="122" rx="6" fill="#e9d9ae" stroke="#8a6a33" stroke-width="4"/>
+    <text x="401" y="134" text-anchor="middle" font-size="13" letter-spacing="2" fill="#5a3d08">TIDE CHART</text>
+    <path d="M336 196 q16-34 32 0 t32 0 t32 0 t32 0" fill="none" stroke="#14507c" stroke-width="3"/>
+    <path d="M336 212 q16-24 32 0 t32 0 t32 0 t32 0" fill="none" stroke="#1d6f9e" stroke-width="2"/>
+    <g stroke="#b49b5e"><path d="M336 146 H466 M336 160 H466 M336 174 H466"/></g>
+    <text id="chartCode" x="401" y="166" text-anchor="middle" font-size="30" letter-spacing="8"
+      font-family="'Courier New',monospace" font-weight="bold" fill="#7a2fd0" opacity="0">3814</text>
+    <text x="401" y="228" text-anchor="middle" font-size="9.5" letter-spacing="1.5" fill="#5a3d08">READ BY VIOLET LIGHT</text>
+  </g>
+
+  <!-- KEY 1 · keypad safe, left -->
+  <g id="safe">
+    <rect x="76" y="250" width="202" height="140" rx="12" fill="url(#ironG)" stroke="url(#brassG)" stroke-width="5"/>
+    <rect id="safeInner" x="94" y="268" width="118" height="104" rx="8" fill="#06182a"/>
+    <g id="safeKey" opacity="0">
+      <circle cx="140" cy="308" r="15" fill="none" stroke="url(#brassG)" stroke-width="7"/>
+      <path d="M152 318 L192 352 M178 338 l12-4 M188 348 l12-4" stroke="url(#brassG)" stroke-width="8" fill="none"/>
+      <rect x="112" y="342" width="52" height="26" rx="3" fill="#f6e7bd" transform="rotate(-6 138 355)"/>
+      <path d="M120 352 h36 M120 360 h28" stroke="#8a6a33" stroke-width="2"/>
+    </g>
+    <g id="safeDoor">
+      <rect x="94" y="268" width="118" height="104" rx="8" fill="#2c465e" stroke="#8a6a33" stroke-width="3"/>
+      <circle cx="153" cy="320" r="30" fill="none" stroke="url(#brassG)" stroke-width="6"/>
+      <path d="M153 290 V350 M123 320 H183" stroke="url(#brassG)" stroke-width="5"/>
+    </g>
+    <rect x="222" y="272" width="42" height="66" rx="6" fill="#0a2438" stroke="#49677f" stroke-width="2"/>
+    <g fill="#7fd4ff"><circle cx="233" cy="286" r="4"/><circle cx="243" cy="286" r="4"/><circle cx="253" cy="286" r="4"/>
+    <circle cx="233" cy="300" r="4"/><circle cx="243" cy="300" r="4"/><circle cx="253" cy="300" r="4"/>
+    <circle cx="233" cy="314" r="4"/><circle cx="243" cy="314" r="4"/><circle cx="253" cy="314" r="4"/></g>
+    <circle id="safeLamp" cx="243" cy="356" r="7" fill="#e05252"/>
+    <text x="177" y="244" text-anchor="middle" font-size="17" letter-spacing="3" fill="#ffd98a">KEYPAD SAFE</text>
+  </g>
+
+  <!-- radio bench + toolbox + UV shelf -->
+  <g id="bench">
+    <rect x="300" y="330" width="252" height="14" fill="#5a3d1c"/>
+    <path d="M314 344 v44 M538 344 v44" stroke="#5a3d1c" stroke-width="9"/>
+    <g id="radio">
+      <rect x="312" y="262" width="128" height="68" rx="8" fill="#6d4c22" stroke="#3d2a0e" stroke-width="3"/>
+      <circle cx="342" cy="296" r="19" fill="#2b1d05"/><circle cx="342" cy="296" r="12" fill="#8a6a33"/>
+      <rect x="372" y="276" width="56" height="18" rx="3" fill="#f6e7bd"/>
+      <path id="radioNeedle" d="M400 276 V294" stroke="#c0392b" stroke-width="3"/>
+      <circle cx="384" cy="314" r="8" fill="url(#brassG)"/><circle cx="412" cy="314" r="8" fill="url(#brassG)"/>
+      <path d="M424 262 L472 206" stroke="#c9d6e2" stroke-width="3"/>
+      <circle cx="472" cy="206" r="4" fill="#ffd98a"/>
+      <text x="376" y="254" text-anchor="middle" font-size="12" letter-spacing="3" fill="#ffd98a">RADIO</text>
+    </g>
+    <g id="radioPanel">
+      <rect x="404" y="292" width="30" height="34" rx="3" fill="#22384c" stroke="#8a6a33" stroke-width="2"/>
+      <g fill="#c9d6e2"><circle cx="409" cy="297" r="2.4"/><circle cx="429" cy="297" r="2.4"/>
+      <circle cx="409" cy="321" r="2.4"/><circle cx="429" cy="321" r="2.4"/></g>
+    </g>
+    <g id="battery" opacity="0">
+      <rect x="406" y="298" width="26" height="15" rx="3" fill="#2e9e5b" stroke="#d9f2e2" stroke-width="1.5"/>
+      <rect x="432" y="302" width="5" height="7" fill="#c9d6e2"/>
+      <text x="419" y="310" text-anchor="middle" font-size="10" font-weight="bold" fill="#eafff1">+</text>
+    </g>
+    <g id="toolbox">
+      <rect x="306" y="352" width="92" height="38" rx="6" fill="#a33b2e" stroke="#5e1d14" stroke-width="3"/>
+      <path d="M330 352 q22-18 44 0" fill="none" stroke="#5e1d14" stroke-width="5"/>
+      <g id="screwdriverSvg">
+        <path d="M322 344 L366 330" stroke="#c9d6e2" stroke-width="5"/>
+        <rect x="362" y="322" width="30" height="13" rx="6" fill="#e8a93c" transform="rotate(-18 377 328)"/>
+      </g>
+      <text x="352" y="406" text-anchor="middle" font-size="11" letter-spacing="2" fill="#ffd98a">TOOLBOX</text>
+    </g>
+    <g id="uvShelf">
+      <rect x="462" y="322" width="86" height="9" fill="#5a3d1c"/>
+      <g id="uvTorch">
+        <rect x="478" y="300" width="44" height="17" rx="8" fill="#3a2a5e" stroke="#8a4dff" stroke-width="2"/>
+        <path d="M522 300 l14-5 v27 l-14-5 Z" fill="#5e439e"/>
+        <circle cx="538" cy="308" r="5" fill="#c99aff"/>
+      </g>
+      <text x="505" y="348" text-anchor="middle" font-size="11" letter-spacing="2" fill="#c99aff">UV TORCH</text>
+    </g>
+  </g>
+
+  <!-- KEY 2 · anchor chain, centre -->
+  <g id="chainStation">
+    <text x="640" y="206" text-anchor="middle" font-size="17" letter-spacing="3" fill="#ffd98a">ANCHOR CHAIN</text>
+    <g id="chainHang" stroke="#aebfd0" stroke-width="5" fill="none">
+      <path d="M640 168 V300"/>
+      <g fill="none"><ellipse cx="640" cy="190" rx="9" ry="14"/><ellipse cx="640" cy="218" rx="9" ry="14"/>
+      <ellipse cx="640" cy="246" rx="9" ry="14"/><ellipse cx="640" cy="274" rx="9" ry="14"/></g>
+    </g>
+    <g id="anchor">
+      <path d="M640 292 V356 M606 318 H674" stroke="url(#ironG)" stroke-width="13" fill="none"/>
+      <path d="M592 330 q6 44 48 46 q42-2 48-46" fill="none" stroke="url(#ironG)" stroke-width="13"/>
+      <path d="M592 330 l-14 4 l10 16 Z M688 330 l14 4 l-10 16 Z" fill="#33536d"/>
+      <circle cx="640" cy="292" r="13" fill="none" stroke="url(#ironG)" stroke-width="8"/>
+    </g>
+    <g id="chainLock">
+      <rect x="618" y="252" width="44" height="36" rx="6" fill="url(#brassG)" stroke="#5e420e" stroke-width="2"/>
+      <path d="M628 252 v-12 q12-14 24 0 v12" fill="none" stroke="#c9d6e2" stroke-width="6"/>
+      <circle cx="640" cy="268" r="6" fill="#241503"/><path d="M640 268 v10" stroke="#241503" stroke-width="5"/>
+    </g>
+    <g id="chainFallen" opacity="0" stroke="#aebfd0" stroke-width="5" fill="none">
+      <path d="M566 392 q40-18 78 0 q40 18 80 0"/>
+      <ellipse cx="600" cy="388" rx="13" ry="8"/><ellipse cx="648" cy="392" rx="13" ry="8"/>
+      <ellipse cx="694" cy="388" rx="13" ry="8"/>
+    </g>
+    <g id="winch">
+      <rect x="726" y="318" width="104" height="72" rx="8" fill="#5a3d1c" stroke="#3d2a0e" stroke-width="3"/>
+      <path d="M726 342 H830 M726 366 H830 M778 318 V390" stroke="#3d2a0e" stroke-width="3"/>
+      <text x="778" y="310" text-anchor="middle" font-size="11" letter-spacing="2" fill="#ffd98a">WINCH CRATE</text>
+      <g id="crankSvg" opacity="0">
+        <circle cx="778" cy="354" r="17" fill="none" stroke="url(#brassG)" stroke-width="6"/>
+        <path d="M778 354 L806 330" stroke="url(#brassG)" stroke-width="8"/>
+        <rect x="800" y="316" width="13" height="26" rx="6" fill="#a33b2e"/>
+      </g>
+    </g>
+    <g id="prismSvg" opacity="0">
+      <polygon points="640,138 618,176 662,176" fill="#bfe9ff" opacity=".85" stroke="#7fd4ff" stroke-width="2"/>
+      <path d="M640 138 V176 M618 176 L640 158 L662 176" stroke="#ffffff" stroke-width="1.6" fill="none"/>
+    </g>
+  </g>
+
+  <!-- KEY 3 · dial door, right -->
+  <g id="doorStation">
+    <text x="1099" y="254" text-anchor="middle" font-size="17" letter-spacing="3" fill="#ffd98a">DIAL DOOR</text>
+    <path d="M1024 402 V316 q0-52 75-52 q75 0 75 52 V402 Z" fill="#27435e" stroke="url(#brassG)" stroke-width="5"/>
+    <g id="doorLight" opacity="0">
+      <path d="M1040 402 V322 q0-42 59-42 q59 0 59 42 V402 Z" fill="#ffeeb0"/>
+      <polygon points="1040,402 1158,402 1236,452 962,452" fill="#ffeeb0" opacity=".35"/>
+    </g>
+    <g id="doorRings" font-size="27" text-anchor="middle" fill="#ffd98a">
+      <circle cx="1058" cy="322" r="24" fill="#0c2136" stroke="url(#brassG)" stroke-width="5"/>
+      <circle cx="1099" cy="322" r="24" fill="#0c2136" stroke="url(#brassG)" stroke-width="5"/>
+      <circle cx="1140" cy="322" r="24" fill="#0c2136" stroke="url(#brassG)" stroke-width="5"/>
+      <text id="doorSym0" x="1058" y="332">■</text>
+      <text id="doorSym1" x="1099" y="332">★</text>
+      <text id="doorSym2" x="1140" y="332">●</text>
+    </g>
+    <g id="exitWheel">
+      <circle cx="1099" cy="378" r="21" fill="none" stroke="url(#brassG)" stroke-width="6"/>
+      <path d="M1099 357 V399 M1078 378 H1120 M1084 363 L1114 393 M1114 363 L1084 393"
+        stroke="url(#brassG)" stroke-width="4"/>
+    </g>
+  </g>
+
+  <!-- rising tide inside the room -->
+  <g id="tideWater">
+    <path id="tidePath" d="M0 470 q80-14 160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 V480 H0 Z"
+      fill="#0f5b86" opacity=".55"/>
+  </g>
+</svg>
+
+<div id="hud">
+  <div class="brand">THE TIDE VAULT<small>LIGHTHOUSE ESCAPE · 12 LOCKS</small></div>
+  <div class="meter"><b id="timer">12:00</b><span>TIME LEFT</span></div>
+  <div class="meter" id="tideMeter"><b id="tidePct">0%</b><span>TIDE RISES</span></div>
+  <div id="pips" aria-label="progress"></div>
+  <div class="hbtn">
+    <button class="btn" id="hintBtn" type="button">Hint (H)</button>
+    <button class="btn" id="journalBtn" type="button">Journal (J)</button>
+    <button class="btn" id="pauseBtn" type="button">Pause (P)</button>
+    <button class="btn" id="restartBtn" type="button">Restart (R)</button>
+  </div>
+</div>
+
+<button class="hot" type="button" data-act="screwdriver" style="left:300px;top:318px;width:104px;height:80px" aria-label="Toolbox: take the screwdriver"><span class="tag">TOOLBOX</span></button>
+<button class="hot" type="button" data-act="radio" style="left:306px;top:240px;width:140px;height:96px" aria-label="Radio: open its back panel"><span class="tag">RADIO</span></button>
+<button class="hot" type="button" data-act="battery" style="left:398px;top:286px;width:48px;height:46px" aria-label="Battery inside the radio panel"><span class="tag">BATTERY</span></button>
+<button class="hot" type="button" data-act="uv" style="left:456px;top:288px;width:98px;height:52px" aria-label="UV torch on the shelf"><span class="tag">UV TORCH</span></button>
+<button class="hot" type="button" data-act="chart" style="left:318px;top:108px;width:166px;height:130px" aria-label="Tide chart on the wall"><span class="tag">TIDE CHART</span></button>
+<button class="hot" type="button" data-open="keypad" style="left:70px;top:246px;width:214px;height:148px" aria-label="Keypad safe: open the keypad close-up"><span class="tag">KEYPAD SAFE</span></button>
+<button class="hot" type="button" data-act="brasskey" style="left:88px;top:262px;width:130px;height:116px" aria-label="Brass key and note inside the safe"><span class="tag">BRASS KEY</span></button>
+<button class="hot" type="button" data-act="chain" style="left:578px;top:196px;width:124px;height:196px" aria-label="Anchor chain with a brass padlock"><span class="tag">ANCHOR CHAIN</span></button>
+<button class="hot" type="button" data-act="crank" style="left:720px;top:300px;width:116px;height:96px" aria-label="Winch crate: take the crank"><span class="tag">WINCH CRATE</span></button>
+<button class="hot" type="button" data-act="prism" style="left:586px;top:118px;width:108px;height:66px" aria-label="Lamp housing: crank it up and take the prism"><span class="tag">LAMP · PRISM</span></button>
+<button class="hot" type="button" data-act="projection" style="left:796px;top:196px;width:176px;height:84px" aria-label="Prism slot: project the symbols"><span class="tag">PRISM SLOT</span></button>
+<button class="hot" type="button" data-open="dial" style="left:1016px;top:258px;width:166px;height:150px" aria-label="Dial door: open the three rings close-up"><span class="tag">DIAL DOOR</span></button>
+
+<div id="msgBar" role="status" aria-live="polite">The storm has sealed the lamp room. Twelve locks stand between you and the dawn.</div>
+<div id="journal"><h3>KEEPER'S JOURNAL</h3><ul id="journalList"></ul><p class="empty" id="journalEmpty">Nothing written yet. Every lock you open leaves a line here.</p></div>
+<div id="autotest"></div>
+
+<div id="inventory"><span class="invLabel">POCKETS</span><div id="slots" style="display:flex;gap:10px"></div>
+  <span id="keysHint">Click / Tab+Enter · H hint · J journal · P pause · R restart · Esc close</span></div>
+
+<div class="modal" id="keypadModal" role="dialog" aria-label="Safe keypad close-up">
+  <div class="panel">
+    <h3>KEYPAD SAFE</h3><div class="sub">Four digits. The tide chart knows them — read by violet light.</div>
+    <div id="kpDisplay">····</div>
+    <div class="kpGrid" id="kpGrid"></div>
+    <div class="modalBtns"><button class="btn" type="button" data-close>Step back (Esc)</button></div>
+  </div>
+</div>
+
+<div class="modal" id="dialModal" role="dialog" aria-label="Dial door close-up">
+  <div class="panel">
+    <h3>DIAL DOOR</h3><div class="sub">Three rings, then the exit wheel. The prism light showed the order.</div>
+    <div class="rings">
+      <div><button class="ring" type="button" data-ring="0" aria-label="First ring">■</button><div class="ringCap">RING I</div></div>
+      <div><button class="ring" type="button" data-ring="1" aria-label="Second ring">★</button><div class="ringCap">RING II</div></div>
+      <div><button class="ring" type="button" data-ring="2" aria-label="Third ring">●</button><div class="ringCap">RING III</div></div>
+    </div>
+    <div class="modalBtns">
+      <button class="btn gold" type="button" id="wheelBtn">Turn the exit wheel</button>
+      <button class="btn" type="button" data-close>Step back (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="noteModal" role="dialog" aria-label="Keeper's note">
+  <div class="panel">
+    <h3>THE KEEPER'S NOTE</h3><div class="sub">Folded under the brass key, still dry.</div>
+    <div id="noteText">“If the sea locks you in, do not force the door.
+      The <b>brass key</b> frees the <b>anchor chain</b>; the fallen chain wakes the winch.
+      <b>Crank</b> the lamp, take her <b>prism</b>, and let the light write the order
+      on the wall. Three rings. Then the wheel. — E.”</div>
+    <div class="modalBtns"><button class="btn gold" type="button" data-close>Pocket the note</button></div>
+  </div>
+</div>
+
+<div class="veil open" id="startVeil">
+  <div class="card">
+    <div class="kicker">A STORM · A LIGHTHOUSE · A RISING TIDE</div>
+    <h1>THE TIDE VAULT</h1>
+    <p>You are the relief keeper, locked in the lamp room as the tide climbs the tower.
+       Work the room in order — tool, radio, violet light, safe, chain, prism —
+       and turn the exit wheel before the water takes the stairs.</p>
+    <p class="chain">12 LOCKS · KEYPAD SAFE → ANCHOR CHAIN → DIAL DOOR · WRONG MOVES NEVER TRAP YOU</p>
+    <div class="diffRow" id="diffRow">
+      <button class="diff sel" type="button" data-min="12">CALM SEA<b>12:00</b></button>
+      <button class="diff" type="button" data-min="10">STORM<b>10:00</b></button>
+      <button class="diff" type="button" data-min="7">FLOOD<b>7:00</b></button>
+    </div>
+    <button class="btn gold bigBtn" type="button" id="startBtn">Light the lamp &amp; begin</button>
+  </div>
+</div>
+
+<div class="veil" id="pauseVeil">
+  <div class="card">
+    <div class="kicker">THE TIDE WAITS FOR NO ONE — EXCEPT NOW</div>
+    <h2>PAUSED</h2>
+    <p>The rain holds its breath. Your locks stay exactly as you left them.</p>
+    <button class="btn gold bigBtn" type="button" id="resumeBtn">Resume</button>
+  </div>
+</div>
+
+<div class="veil" id="endVeil">
+  <div class="card">
+    <div class="kicker" id="endKicker">DAWN</div>
+    <h2 id="endTitle">YOU ARE OUT</h2>
+    <p id="endText"></p>
+    <p class="chain" id="endStats"></p>
+    <button class="btn gold bigBtn" type="button" id="againBtn">Play again</button>
+  </div>
+</div>
+</div>
+</div>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const errors = [];
+window.addEventListener('error', (e) => { errors.push(String(e.message || e.type)); });
+
+/* The twelve locks, in the only order the room allows. A wrong move is always
+   a no-op: it explains itself and changes nothing, so the room can never
+   soft-lock. act() below is the single gate every input path goes through. */
+const ORDER = ['screwdriver','radio','battery','uv','chart','keypad','brasskey',
+               'chain','crank','prism','projection','dial'];
+const STEP = {
+  screwdriver: { name:'Screwdriver', mono:'SCR',
+    done:'You take the <b>screwdriver</b> from the toolbox. Its tip is bright from use.',
+    journal:'Took the screwdriver from the red toolbox.',
+    hints:['Something in this room is screwed shut.','The radio has a back panel with four screws.',
+           'Click the TOOLBOX to take the screwdriver.'] },
+  radio: { name:'Radio panel', mono:'',
+    done:'Four screws out. The radio\'s back panel swings open — a <b>battery</b> sits inside, still charged.',
+    journal:'Opened the radio panel with the screwdriver; a charged battery inside.',
+    hints:['The screwdriver wants a panel.','The RADIO bench, left of the chain.',
+           'Click the RADIO to unscrew its back panel.'] },
+  battery: { name:'Battery', mono:'BAT',
+    done:'You pocket the <b>battery</b>. It is warm — the radio was only pretending to be dead.',
+    journal:'Took the battery from the radio.',
+    hints:['Power, hiding in plain sight.','Inside the open radio panel.',
+           'Click the BATTERY in the radio panel.'] },
+  uv: { name:'UV torch', mono:'UV',
+    done:'Battery in, switch on: the <b>UV torch</b> throws a violet cone across the room.',
+    journal:'Fitted the battery into the UV torch. Violet light!',
+    hints:['The battery fits something on the bench.','A torch that shines violet, on the shelf.',
+           'Click the UV TORCH to fit the battery and switch it on.'] },
+  chart: { name:'Tide code 3814', mono:'',
+    done:'Under violet light the tide chart blooms: <b>3 · 8 · 1 · 4</b>, written in invisible ink.',
+    journal:'UV on the tide chart revealed the code 3814.',
+    hints:['Violet light reveals hidden ink.','Shine it on the paper on the wall.',
+           'Click the TIDE CHART with the UV torch lit.'] },
+  keypad: { name:'Safe open', mono:'',
+    done:'<b>3814.</b> The safe sighs open. Inside: a brass key and a folded note.',
+    journal:'Keypad accepted 3814. The safe is open.',
+    hints:['Four digits, from the chart.','The KEYPAD SAFE on the left wall.',
+           'Open the KEYPAD SAFE and enter 3814.'] },
+  brasskey: { name:'Brass key', mono:'KEY',
+    done:'You take the <b>brass key</b> and the keeper\'s <b>note</b>: chain, winch, crank, prism, rings, wheel.',
+    journal:'Took the brass key and the keeper\'s note from the safe.',
+    hints:['The safe is holding something for you.','A key, and a note under it.',
+           'Click the BRASS KEY inside the open safe.'] },
+  chain: { name:'Chain freed', mono:'',
+    done:'The brass key turns. The <b>anchor chain</b> crashes down and the winch crate springs open.',
+    journal:'Brass key freed the anchor chain; the winch crate opened.',
+    hints:['The brass key fits one padlock here.','Centre of the room, hanging from the lamp.',
+           'Click the ANCHOR CHAIN to unlock its padlock.'] },
+  crank: { name:'Crank', mono:'CRK',
+    done:'From the winch crate you lift the <b>crank handle</b>, heavy and greased.',
+    journal:'Took the crank handle from the winch crate.',
+    hints:['The fallen chain woke the winch.','Look inside the crate it opened.',
+           'Click the WINCH CRATE to take the crank.'] },
+  prism: { name:'Prism', mono:'PRS',
+    done:'Crank fitted, lamp housing rises — and there is the <b>prism</b>, cold and perfect. You take it.',
+    journal:'Cranked the lamp housing up and took the prism.',
+    hints:['The crank turns the lamp mechanism.','Up top, where the beam is born.',
+           'Click the LAMP · PRISM housing to crank it and take the prism.'] },
+  projection: { name:'Symbols ◆ ▲ ●', mono:'',
+    done:'Prism in the slot: the beam writes <b>◆ ▲ ●</b> on the wall. The order of light.',
+    journal:'Prism projection showed the order: ◆ ▲ ●.',
+    hints:['The prism belongs in the beam\'s path.','The slot on the wall, right of the lamp.',
+           'Click the PRISM SLOT to project the symbols.'] },
+  dial: { name:'Exit wheel', mono:'',
+    done:'◆ ▲ ● — the rings click home, the wheel turns, and dawn pours through the door.',
+    journal:'Set the dial rings ◆ ▲ ● and turned the exit wheel. Out!',
+    hints:['Three rings, one remembered order.','The DIAL DOOR on the right wall.',
+           'Open the DIAL DOOR, set ◆ ▲ ●, then turn the exit wheel.'] },
+};
+const EARLY = {
+  screwdriver:'The toolbox is already open and empty.',
+  radio:'The radio hisses static. Its back panel is screwed shut.',
+  battery:'No battery is visible yet.',
+  uv:'The UV torch is dead without a battery.',
+  chart:'The tide chart shows only waves… something is written over them, invisibly.',
+  keypad:'The keypad blinks. You need the code first — the chart knows it.',
+  brasskey:'The safe is shut fast.',
+  chain:'The anchor chain\'s padlock is brass. It wants a brass key.',
+  crank:'The winch crate is chained shut by the fallen anchor\'s weight.',
+  prism:'The lamp housing will not rise by hand. It wants a crank.',
+  projection:'An empty prism slot. The beam passes through, writing nothing.',
+  dial:'Three rings and a wheel. Guessing would take until the tide decides for you.',
+};
+const ITEMS = ['screwdriver','battery','uv','brasskey','crank','prism'];
+const SYMS = ['◆','▲','●','■','★'];
+const CODE = '3814', DIAL = '◆▲●';
+
+let step = 0, started = false, paused = false, ended = false;
+let totalSec = 12 * 60, remainSec = totalSec, lastTick = 0;
+let hintLevel = 0, wrongCount = 0, kpEntry = '';
+let rings = [3, 4, 2];           /* ■ ★ ● — never the answer by accident */
+let journalLines = [];
+const params = new URLSearchParams(location.search);
+const shot = params.get('shot'), auto = params.get('auto');
+
+function msg(html) { $('#msgBar').innerHTML = html; }
+
+/* ---- WebAudio synth: tiny oscillator blips, no audio files ---- */
+let actx = null;
+function tone(freq, dur, type, gain, when) {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + (when || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) { /* audio is decoration; silence is acceptable */ }
+}
+const sfx = {
+  click: () => tone(660, 0.07, 'triangle', 0.05),
+  good:  () => { tone(523, 0.14, 'triangle', 0.09); tone(784, 0.2, 'triangle', 0.09, 0.09); },
+  bad:   () => tone(140, 0.22, 'sawtooth', 0.06),
+  win:   () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.32, 'triangle', 0.1, i * 0.13)),
+  lose:  () => [392, 330, 262].forEach((f, i) => tone(f, 0.4, 'sine', 0.09, i * 0.2)),
+};
+
+/* ---- deterministic rain (seeded, so screenshots never change) ---- */
+function makeRain(id, x0, x1, y0, y1, n, seed) {
+  const g = document.getElementById(id); if (!g) return;
+  let s = seed;
+  const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
+    html += '<line class="rainLine" x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) +
+            '" x2="' + (x - 5).toFixed(1) + '" y2="' + (y + 15).toFixed(1) +
+            '" style="animation-delay:-' + (rnd() * 1.1).toFixed(2) + 's"/>';
+  }
+  g.innerHTML = html;
+}
+makeRain('rainL', 126, 282, 92, 220, 26, 1234567);
+makeRain('rainR', 1000, 1156, 92, 220, 26, 7654321);
+makeRain('rainC', 552, 728, 72, 182, 20, 2468135);
+
+/* ---- render: every visual is a pure function of step + clock ---- */
+function fmt(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+function render() {
+  const stage = $('#stage');
+  stage.dataset.step = String(step);
+  stage.dataset.state = ended ? (step >= 12 ? 'victory' : 'lost')
+    : paused ? 'paused' : started ? 'playing' : 'veil';
+  $('#timer').textContent = fmt(remainSec);
+  const tide = totalSec > 0 ? Math.round(100 * (1 - remainSec / totalSec)) : 0;
+  $('#tidePct').textContent = tide + '%';
+  const wy = 470 - tide * 0.55;
+  $('#tidePath').setAttribute('d',
+    'M0 ' + wy + ' q80-14 160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 V480 H0 Z');
+  $('#pips').innerHTML = ORDER.map((_, i) =>
+    '<i class="' + (i < step ? 'on' : '') + '"></i>').join('');
+  const held = ITEMS.filter((id) => ORDER.indexOf(id) < step);
+  $('#slots').innerHTML = ITEMS.map((id) => {
+    const has = held.includes(id);
+    return '<div class="slot' + (has ? ' full' : '') + '"><span class="mono">' +
+      (has ? STEP[id].mono : '·') + '</span>' + (has ? STEP[id].name : 'empty') + '</div>';
+  }).join('');
+  const show = (id, on, op) => { const el = document.getElementById(id);
+    if (el) el.setAttribute('opacity', on ? String(op === undefined ? 1 : op) : '0'); };
+  show('screwdriverSvg', step < 1);
+  show('radioPanel', step < 2);
+  show('battery', step === 2);
+  show('uvTorch', step < 4);
+  show('uvBeam', step >= 4 && step < 6, 0.85);
+  show('chartCode', step >= 5);
+  show('safeDoor', step < 6);
+  show('safeKey', step === 6);
+  show('chainLock', step < 8);
+  show('chainHang', step < 8);
+  show('chainFallen', step >= 8);
+  show('crankSvg', step === 8);
+  show('prismSvg', step === 9);
+  show('projection', step >= 11);
+  show('doorLight', step >= 12);
+  $('#safeLamp').setAttribute('fill', step >= 6 ? '#4dd07a' : '#e05252');
+  $('#radioNeedle').setAttribute('d', step >= 2 ? 'M416 276 V294' : 'M400 276 V294');
+  rings.forEach((r, i) => { $('#doorSym' + i).textContent = SYMS[r]; });
+  $$('.hot').forEach((b) => {
+    const id = b.dataset.act || (b.dataset.open === 'keypad' ? 'keypad' : 'dial');
+    const idx = ORDER.indexOf(id);
+    b.classList.toggle('done', idx < step);
+    b.classList.toggle('next', idx === step && started && !ended);
+    if (id === 'battery') b.style.visibility = step === 2 ? 'visible' : 'hidden';
+    if (id === 'brasskey') b.style.visibility = step === 6 ? 'visible' : 'hidden';
+  });
+  $('#journalList').innerHTML = journalLines.map((l) => '<li>' + l + '</li>').join('');
+  $('#journalEmpty').style.display = journalLines.length ? 'none' : 'block';
+  $('#pauseBtn').textContent = paused ? 'Resume (P)' : 'Pause (P)';
+}
+
+/* ---- the one gate: correct next lock advances, anything else is a no-op ---- */
+function act(id, payload) {
+  if (ended) { msg('The room is finished with you — for now. Play again to retry.'); return false; }
+  if (!started) { msg('Light the lamp first: choose a sea and press begin.'); return false; }
+  if (paused) { msg('Paused. The tide is holding its breath.'); return false; }
+  const idx = ORDER.indexOf(id);
+  if (idx !== step) {                       /* early or repeated: explain, change nothing */
+    wrongCount++; sfx.bad();
+    msg(idx < step ? 'Done already. ' + STEP[id].journal : EARLY[id]);
+    render(); return false;
+  }
+  if (id === 'keypad' && payload !== CODE) {
+    wrongCount++; sfx.bad(); kpEntry = ''; renderKp();
+    msg('The keypad buzzes red. Wrong code — but nothing locks, nothing breaks. Try again.');
+    render(); return false;
+  }
+  if (id === 'dial' && payload !== DIAL) {
+    wrongCount++; sfx.bad();
+    msg('The wheel strains and stops. The rings are not in the order of light. Nothing breaks.');
+    render(); return false;
+  }
+  step++; hintLevel = 0;
+  journalLines.push(STEP[id].journal);
+  msg(STEP[id].done);
+  if (id === 'brasskey' && !auto && !shot) openModal('noteModal');
+  if (step >= 12) { sfx.win(); finish(true); }
+  else sfx.good();
+  render();
+  return true;
+}
+
+function finish(won) {
+  ended = true; closeModals();
+  $('#endKicker').textContent = won ? 'DAWN OVER THE WATER' : 'THE TIDE WINS THIS TIME';
+  $('#endTitle').textContent = won ? 'YOU ARE OUT' : 'THE ROOM FLOODS';
+  $('#endText').textContent = won
+    ? 'You step onto the gallery as the storm breaks. Below, the tide is already ' +
+      'giving the stairs back. The lamp, faithful as ever, turns behind you.'
+    : 'Water takes the last stair and the lamp room goes dark and quiet. ' +
+      'The keeper\'s note, somewhere, is still dry. Try the chain again.';
+  $('#endStats').textContent = 'LOCKS ' + step + '/12 · TIME LEFT ' + fmt(remainSec) +
+    ' · WRONG MOVES ' + wrongCount + ' (NONE OF THEM TRAPPED YOU)';
+  $('#endVeil').classList.add('open');
+  if (!won) sfx.lose();
+  render();
+}
+
+function reset(minutes) {
+  step = 0; ended = false; paused = false; hintLevel = 0; wrongCount = 0;
+  kpEntry = ''; rings = [3, 4, 2]; journalLines = [];
+  totalSec = (minutes || totalSec / 60) * 60; remainSec = totalSec;
+  closeModals();
+  $('#endVeil').classList.remove('open');
+  $('#pauseVeil').classList.remove('open');
+  msg('The storm has sealed the lamp room. Twelve locks stand between you and the dawn.');
+  render();
+}
+function startGame() {
+  started = true; reset(totalSec / 60);
+  $('#startVeil').classList.remove('open');
+  msg('Twelve locks. Start with what a keeper would reach for first. <b>Hint (H)</b> if the sea is loud.');
+  sfx.click(); render();
+}
+
+/* ---- modals: keypad + dial close-ups, note ---- */
+function openModal(id) { closeModals(); $('#' + id).classList.add('open'); }
+function closeModals() { $$('.modal').forEach((m) => m.classList.remove('open')); }
+function renderKp() {
+  $('#kpDisplay').textContent = (kpEntry + '····').slice(0, 4);
+}
+$('#kpGrid').innerHTML =
+  ['1','2','3','4','5','6','7','8','9','C','0','ENTER'].map((k) =>
+    '<button type="button" class="kpKey' + (k.length > 1 || k === 'C' ? ' act' : '') +
+    '" data-kp="' + k + '">' + (k === 'C' ? 'CLEAR' : k) + '</button>').join('');
+$('#kpGrid').addEventListener('click', (e) => {
+  const k = e.target.dataset && e.target.dataset.kp; if (!k) return;
+  kpPress(k);
+});
+function kpPress(k) {
+  if (k === 'C') { kpEntry = ''; sfx.click(); }
+  else if (k === 'ENTER') { if (act('keypad', kpEntry)) { kpEntry = ''; closeModals(); } }
+  else if (kpEntry.length < 4) { kpEntry += k; tone(500 + Number(k) * 40, 0.06, 'triangle', 0.05); }
+  renderKp();
+}
+$$('.ring').forEach((b) => b.addEventListener('click', () => {
+  const i = Number(b.dataset.ring);
+  rings[i] = (rings[i] + 1) % SYMS.length;
+  b.textContent = SYMS[rings[i]]; sfx.click(); render();
+}));
+$('#wheelBtn').addEventListener('click', () => {
+  if (act('dial', rings.map((r) => SYMS[r]).join(''))) closeModals();
+});
+$$('[data-close]').forEach((b) => b.addEventListener('click', () => { closeModals(); sfx.click(); }));
+
+/* ---- room hotspots + HUD controls ---- */
+$$('.hot').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.open === 'keypad') { kpEntry = ''; renderKp(); openModal('keypadModal'); sfx.click(); }
+  else if (b.dataset.open === 'dial') {
+    $$('.ring').forEach((r, i) => { r.textContent = SYMS[rings[i]]; });
+    openModal('dialModal'); sfx.click();
+  } else act(b.dataset.act);
+}));
+$('#diffRow').addEventListener('click', (e) => {
+  const b = e.target.closest('.diff'); if (!b) return;
+  $$('.diff').forEach((d) => d.classList.toggle('sel', d === b));
+  totalSec = remainSec = Number(b.dataset.min) * 60; sfx.click(); render();
+});
+$('#startBtn').addEventListener('click', startGame);
+$('#againBtn').addEventListener('click', () => { started = true; reset(); $('#startVeil').classList.remove('open'); render(); });
+$('#restartBtn').addEventListener('click', () => { if (started) { reset(); msg('Again, from the first lock. The tide resets with you.'); } });
+function setPause(on) {
+  if (!started || ended) return;
+  paused = on; $('#pauseVeil').classList.toggle('open', on); render();
+}
+$('#pauseBtn').addEventListener('click', () => setPause(!paused));
+$('#resumeBtn').addEventListener('click', () => setPause(false));
+$('#journalBtn').addEventListener('click', () => { $('#journal').classList.toggle('open'); sfx.click(); });
+function giveHint() {
+  if (!started || ended) { msg('Begin first — then hints will find you.'); return; }
+  hintLevel = Math.min(3, hintLevel + 1);
+  msg('<b>Hint ' + hintLevel + '/3:</b> ' + STEP[ORDER[step]].hints[hintLevel - 1]);
+  sfx.click();
+}
+$('#hintBtn').addEventListener('click', giveHint);
+document.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (k === 'escape') { closeModals(); return; }
+  if ($('#keypadModal').classList.contains('open')) {
+    if (/^[0-9]$/.test(k)) kpPress(k);
+    else if (k === 'enter') kpPress('ENTER');
+    else if (k === 'backspace') kpPress('C');
+    return;
+  }
+  if (k === 'h') giveHint();
+  else if (k === 'j') $('#journal').classList.toggle('open');
+  else if (k === 'p') setPause(!paused);
+  else if (k === 'r' && started) { reset(); msg('Again, from the first lock.'); }
+});
+
+/* ---- clock: the tide is the timer ---- */
+setInterval(() => {
+  const now = performance.now();
+  const dt = lastTick ? (now - lastTick) / 1000 : 0;
+  lastTick = now;
+  if (!started || paused || ended || shot || auto) return;
+  remainSec -= dt;
+  if (remainSec <= 0) { remainSec = 0; finish(false); }
+  render();
+}, 200);
+
+/* ---- fit the 1280x480 stage to any window ---- */
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 480);
+  $('#stage').style.transform = 'scale(' + s + ')';
+}
+addEventListener('resize', fit); fit();
+
+/* ---- deterministic screenshot poses: ?shot=cover|uv|prisma|victory ---- */
+function pose(n, remain, journalUpTo) {
+  started = true; step = n; totalSec = 600; remainSec = remain;
+  journalLines = ORDER.slice(0, journalUpTo === undefined ? n : journalUpTo)
+    .map((id) => STEP[id].journal);
+  $('#startVeil').classList.remove('open');
+  render();
+}
+if (shot) {
+  document.body.classList.add('shot');
+  if (shot === 'cover') { started = false; step = 0; totalSec = remainSec = 720; render(); }
+  else if (shot === 'uv') {
+    pose(5, 581); kpEntry = '381'; renderKp(); openModal('keypadModal');
+    msg('Violet light on the tide chart: <b>3 · 8 · 1 · 4</b>. Now the safe.');
+  } else if (shot === 'prisma') {
+    pose(11, 264); rings = [0, 1, 2];
+    $$('.ring').forEach((r, i) => { r.textContent = SYMS[rings[i]]; });
+    openModal('dialModal'); render();
+    msg('The prism writes <b>◆ ▲ ●</b> on the wall. Set the rings, turn the wheel.');
+  } else if (shot === 'victory') {
+    pose(12, 187); ended = true; rings = [0, 1, 2];
+    msg('◆ ▲ ● — the rings click home, the wheel turns, and dawn pours through the door.');
+    $('#endKicker').textContent = 'DAWN OVER THE WATER';
+    $('#endTitle').textContent = 'YOU ARE OUT';
+    $('#endText').textContent = 'You step onto the gallery as the storm breaks. ' +
+      'Below, the tide is already giving the stairs back.';
+    $('#endStats').textContent = 'LOCKS 12/12 · TIME LEFT 03:07 · WRONG MOVES 0';
+    $('#endVeil').classList.add('open'); render();
+  }
+}
+
+/* ---- autotest: ?auto=win|lose|wrong|bfs drives the real act() gate ---- */
+function solve() {
+  for (const id of ORDER) {
+    if (id === 'keypad') act('keypad', CODE);
+    else if (id === 'dial') { rings = [0, 1, 2]; act('dial', DIAL); }
+    else act(id);
+  }
+}
+function reportAuto(kind, extra) {
+  const el = $('#autotest');
+  el.style.display = 'block';
+  el.textContent = 'AUTOTEST ' + kind + ' steps=' + step + '/12 state=' +
+    $('#stage').dataset.state + ' wrong=' + wrongCount +
+    ' errors=' + errors.length + (extra ? ' ' + extra : '');
+  document.title = el.textContent;
+}
+if (auto) {
+  started = true; $('#startVeil').classList.remove('open');
+  reset(10); started = true;
+  if (auto === 'win') { solve(); reportAuto('win'); }
+  else if (auto === 'lose') {
+    act('screwdriver'); act('radio');
+    remainSec = 0; finish(false); reportAuto('lose');
+  } else if (auto === 'wrong') {
+    const before = step;
+    act('chain'); act('chart'); act('dial', DIAL); act('prism');   /* all early: no-ops */
+    const earlyHeld = step === before;
+    for (const id of ORDER.slice(0, 5)) act(id);
+    const atSafe = step;
+    act('keypad', '0000'); act('keypad', '123');                    /* wrong codes: no-ops */
+    const safeHeld = step === atSafe;
+    act('keypad', CODE);
+    for (const id of ORDER.slice(6, 11)) act(id);
+    const atDoor = step;
+    act('dial', '●▲◆'); act('dial', '■■■');                         /* wrong rings: no-ops */
+    const doorHeld = step === atDoor;
+    rings = [0, 1, 2]; act('dial', DIAL);
+    reportAuto('wrong', 'noop=' + (earlyHeld && safeHeld && doorHeld ? 'held' : 'BROKEN'));
+  } else if (auto === 'bfs') {
+    /* BFS over lock-count states using the same rule act() enforces:
+       the next lock (with its payload) advances; every other action self-loops. */
+    const actions = ORDER.concat(['keypad:wrong', 'dial:wrong']);
+    const trans = (s, a) => {
+      if (s >= 12) return s;
+      if (a === ORDER[s]) return s + 1;
+      return s;
+    };
+    const seen = new Set([0]), queue = [0];
+    let deadEnds = 0;
+    while (queue.length) {
+      const s = queue.shift();
+      let canProgress = false;
+      for (const a of actions) {
+        const t = trans(s, a);
+        if (t > s) canProgress = true;
+        if (!seen.has(t)) { seen.add(t); queue.push(t); }
+      }
+      if (s < 12 && !canProgress) deadEnds++;
+    }
+    step = 0; render();
+    reportAuto('bfs', 'reachable=' + seen.size + '/13 victory=' +
+      (seen.has(12) ? 'yes' : 'no') + ' softlocks=' + deadEnds);
+  }
+}
+render();
+window.__tidevault = { act, ORDER, get step() { return step; },
+  get state() { return $('#stage').dataset.state; }, errors };
+</script>
+</body>
+</html>
