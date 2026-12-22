@@ -40,11 +40,11 @@ def main():
         url = "file://" + os.path.join(ROOT, "game", "index.html") + "?shot=" + pose
         subprocess.run(
             [chrome, "--headless", "--no-sandbox", "--disable-gpu",
-             "--hide-scrollbars", "--window-size=1280,480",
+             "--hide-scrollbars", "--window-size=1280,800",
              "--virtual-time-budget=3000", "--screenshot=" + raw, url],
             check=True, capture_output=True)
         img = Image.open(raw).convert("RGB")
-        assert img.size == (1280, 480), (name, img.size)
+        assert img.size == (1280, 800), (name, img.size)
         final = os.path.join(out_dir, name)
         for colors in (256, 192, 128, 96, 64):
             img.quantize(colors=colors, method=Image.MEDIANCUT).save(
