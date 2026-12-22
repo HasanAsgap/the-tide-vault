@@ -58,9 +58,8 @@
     font-size: 10px; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 8px;
     white-space: nowrap; pointer-events: none; }
   .hot.done .tag { color: #8fe3b0; border-color: #3f7d55; }
-  .hot.next { border-color: rgba(127,212,255,.35); }
 
-  #msgBar { position: absolute; left: 14px; bottom: 62px; z-index: 25; max-width: 640px;
+  #msgBar { position: absolute; left: 14px; bottom: 62px; z-index: 25; width: 252px;
     background: rgba(3,14,26,.90); border: 1px solid #49677f; border-left: 4px solid #e8a93c;
     border-radius: 6px; padding: 7px 12px; font-size: 15px; line-height: 1.35; }
   #msgBar b { color: #ffd98a; }
@@ -78,6 +77,8 @@
     place-items: center; font-family: 'Courier New', monospace; font-weight: bold; font-size: 11px;
     background: #12293d; color: #5f7f96; border: 1px solid #33536d; }
   .slot.full .mono { background: radial-gradient(circle at 35% 30%, #ffe9a8, #c98f2b); color: #241503; }
+  button.slot { text-align: left; font-family: inherit; }
+  .slot.sel { outline: 3px solid #7fd4ff; outline-offset: 1px; background: linear-gradient(180deg,#24506e,#123550); }
   #keysHint { margin-left: auto; font-size: 11px; color: #9fc3dd; letter-spacing: .5px; }
 
   #journal { position: absolute; top: 54px; right: 12px; width: 300px; max-height: 340px;
@@ -129,6 +130,7 @@
     box-shadow: inset 0 0 0 3px #0a2438, 0 6px 18px rgba(0,0,0,.6); }
   .ring:hover, .ring:focus-visible { outline: 2px solid #7fd4ff; }
   .ringCap { font-size: 10px; letter-spacing: 2px; color: #9fc3dd; margin-top: 5px; }
+  #dialModal .panel { transform: translateX(-190px); }
   #noteText { text-align: left; font-size: 15px; line-height: 1.6; color: #2b1d05;
     background: linear-gradient(180deg, #f6e7bd, #ecd9a4); border-radius: 6px;
     padding: 16px 20px; width: 430px; transform: rotate(-1deg); }
@@ -188,6 +190,7 @@
     <path d="M80 120 Q60 260 92 380"/><path d="M1200 120 Q1220 260 1188 380"/>
   </g>
 
+  <rect id="uvDark" x="0" y="46" width="1280" height="380" fill="#160a33" opacity="0" pointer-events="none"/>
   <!-- windows: moon left, storm centre, waves right -->
   <g>
     <rect x="118" y="86" width="170" height="150" rx="80" fill="url(#skyG)"/>
@@ -242,11 +245,9 @@
   <!-- prism projection on the wall -->
   <g id="projection" opacity="0">
     <polygon points="652,104 935,196 935,300 652,124" fill="#ffeeb0" opacity=".20"/>
-    <text x="935" y="238" text-anchor="middle" font-size="44" fill="#ffeeb0"
-      style="text-shadow:0 0 12px #e8a93c">◆ ▲ ●</text>
-    <text x="935" y="266" text-anchor="middle" font-size="11" letter-spacing="3" fill="#ffd98a">THE ORDER OF LIGHT</text>
+    <text x="935" y="238" text-anchor="middle" font-size="44" fill="#ffeeb0">? ? ?</text>
+    <text x="935" y="266" text-anchor="middle" font-size="11" letter-spacing="3" fill="#ffd98a">COUNT THE WINDOW RIVETS</text>
   </g>
-  <polygon id="uvBeam" points="540,298 352,158 428,132 548,282" fill="url(#uvG)" opacity="0"/>
 
   <!-- tide chart board -->
   <g id="chart">
@@ -256,7 +257,7 @@
     <path d="M336 212 q16-24 32 0 t32 0 t32 0 t32 0" fill="none" stroke="#1d6f9e" stroke-width="2"/>
     <g stroke="#b49b5e"><path d="M336 146 H466 M336 160 H466 M336 174 H466"/></g>
     <text id="chartCode" x="401" y="166" text-anchor="middle" font-size="30" letter-spacing="8"
-      font-family="'Courier New',monospace" font-weight="bold" fill="#7a2fd0" opacity="0">3814</text>
+      font-family="'Courier New',monospace" font-weight="bold" fill="#d9a8ff" stroke="#7a2fd0" stroke-width="1.5" opacity="0">3814</text>
     <text x="401" y="228" text-anchor="middle" font-size="9.5" letter-spacing="1.5" fill="#5a3d08">READ BY VIOLET LIGHT</text>
   </g>
 
@@ -323,13 +324,13 @@
         <path d="M522 300 l14-5 v27 l-14-5 Z" fill="#5e439e"/>
         <circle cx="538" cy="308" r="5" fill="#c99aff"/>
       </g>
-      <text x="505" y="348" text-anchor="middle" font-size="11" letter-spacing="2" fill="#c99aff">UV TORCH</text>
+      <text id="uvLabel" x="505" y="348" text-anchor="middle" font-size="11" letter-spacing="2" fill="#c99aff">UV TORCH</text>
     </g>
   </g>
 
   <!-- KEY 2 · anchor chain, centre -->
   <g id="chainStation">
-    <text x="640" y="226" text-anchor="middle" font-size="17" letter-spacing="3" fill="#ffd98a" stroke="#123550" stroke-width="5" paint-order="stroke">ANCHOR CHAIN</text>
+    <rect x="546" y="207" width="188" height="27" rx="13" fill="#081c30" opacity=".88"/><text x="640" y="226" text-anchor="middle" font-size="17" letter-spacing="3" fill="#ffd98a">ANCHOR CHAIN</text>
     <g id="chainHang" stroke="#aebfd0" stroke-width="5" fill="none">
       <path d="M640 168 V300"/>
       <g fill="none"><ellipse cx="640" cy="190" rx="9" ry="14"/><ellipse cx="640" cy="218" rx="9" ry="14"/>
@@ -390,6 +391,12 @@
     </g>
   </g>
 
+  <g id="windowClues" font-size="30" fill="#ffeeb0" stroke="#123550" stroke-width="4" paint-order="stroke">
+    <text x="150" y="130">◆</text><circle cx="150" cy="146" r="4" fill="#ffd98a"/>
+    <text x="572" y="112">▲</text><circle cx="572" cy="128" r="4" fill="#ffd98a"/><circle cx="586" cy="128" r="4" fill="#ffd98a"/>
+    <text x="1024" y="130">●</text><circle cx="1024" cy="146" r="4" fill="#ffd98a"/><circle cx="1038" cy="146" r="4" fill="#ffd98a"/><circle cx="1052" cy="146" r="4" fill="#ffd98a"/>
+  </g>
+  <polygon id="uvBeam" points="545,302 322,118 478,100 558,284" fill="#a86bff" opacity="0"/>
   <!-- rising tide inside the room -->
   <g id="tideWater">
     <path id="tidePath" d="M0 470 q80-14 160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 V480 H0 Z"
@@ -411,7 +418,7 @@
 </div>
 
 <button class="hot" type="button" data-act="screwdriver" style="left:300px;top:318px;width:104px;height:80px" aria-label="Toolbox: take the screwdriver"><span class="tag">TOOLBOX</span></button>
-<button class="hot" type="button" data-act="radio" style="left:306px;top:240px;width:140px;height:96px" aria-label="Radio: open its back panel"><span class="tag">RADIO</span></button>
+<button class="hot" type="button" data-act="radio" style="left:306px;top:240px;width:140px;height:76px" aria-label="Radio: open its back panel"><span class="tag">RADIO</span></button>
 <button class="hot" type="button" data-act="battery" style="left:398px;top:286px;width:48px;height:46px" aria-label="Battery inside the radio panel"><span class="tag">BATTERY</span></button>
 <button class="hot" type="button" data-act="uv" style="left:456px;top:288px;width:98px;height:52px" aria-label="UV torch on the shelf"><span class="tag">UV TORCH</span></button>
 <button class="hot" type="button" data-act="chart" style="left:318px;top:108px;width:166px;height:130px" aria-label="Tide chart on the wall"><span class="tag">TIDE CHART</span></button>
@@ -441,7 +448,7 @@
 
 <div class="modal" id="dialModal" role="dialog" aria-label="Dial door close-up">
   <div class="panel">
-    <h3>DIAL DOOR</h3><div class="sub">Three rings, then the exit wheel. The prism light showed the order.</div>
+    <h3>DIAL DOOR</h3><div class="sub">Three rings, then the exit wheel. Count the rivets under each window symbol.</div>
     <div class="rings">
       <div><button class="ring" type="button" data-ring="0" aria-label="First ring">■</button><div class="ringCap">RING I</div></div>
       <div><button class="ring" type="button" data-ring="1" aria-label="Second ring">★</button><div class="ringCap">RING II</div></div>
@@ -459,8 +466,8 @@
     <h3>THE KEEPER'S NOTE</h3><div class="sub">Folded under the brass key, still dry.</div>
     <div id="noteText">“If the sea locks you in, do not force the door.
       The <b>brass key</b> frees the <b>anchor chain</b>; the fallen chain wakes the winch.
-      <b>Crank</b> the lamp, take her <b>prism</b>, and let the light write the order
-      on the wall. Three rings. Then the wheel. — E.”</div>
+      <b>Crank</b> the lamp, take her <b>prism</b>, and let the light wake the window symbols.
+      Count their rivets. Three rings. Then the wheel. — E.”</div>
     <div class="modalBtns"><button class="btn gold" type="button" data-close>Pocket the note</button></div>
   </div>
 </div>
@@ -524,7 +531,7 @@ const STEP = {
     done:'Four screws out. The radio\'s back panel swings open — a <b>battery</b> sits inside, still charged.',
     journal:'Opened the radio panel with the screwdriver; a charged battery inside.',
     hints:['The screwdriver wants a panel.','The RADIO bench, left of the chain.',
-           'Click the RADIO to unscrew its back panel.'] },
+           'Select the Screwdriver, then click the RADIO.'] },
   battery: { name:'Battery', mono:'BAT',
     done:'You pocket the <b>battery</b>. It is warm — the radio was only pretending to be dead.',
     journal:'Took the battery from the radio.',
@@ -534,12 +541,12 @@ const STEP = {
     done:'Battery in, switch on: the <b>UV torch</b> throws a violet cone across the room.',
     journal:'Fitted the battery into the UV torch. Violet light!',
     hints:['The battery fits something on the bench.','A torch that shines violet, on the shelf.',
-           'Click the UV TORCH to fit the battery and switch it on.'] },
+           'Select the Battery, then click the UV TORCH.'] },
   chart: { name:'Tide code 3814', mono:'',
     done:'Under violet light the tide chart blooms: <b>3 · 8 · 1 · 4</b>, written in invisible ink.',
     journal:'UV on the tide chart revealed the code 3814.',
     hints:['Violet light reveals hidden ink.','Shine it on the paper on the wall.',
-           'Click the TIDE CHART with the UV torch lit.'] },
+           'Select the UV torch, then click the TIDE CHART.'] },
   keypad: { name:'Safe open', mono:'',
     done:'<b>3814.</b> The safe sighs open. Inside: a brass key and a folded note.',
     journal:'Keypad accepted 3814. The safe is open.',
@@ -554,7 +561,7 @@ const STEP = {
     done:'The brass key turns. The <b>anchor chain</b> crashes down and the winch crate springs open.',
     journal:'Brass key freed the anchor chain; the winch crate opened.',
     hints:['The brass key fits one padlock here.','Centre of the room, hanging from the lamp.',
-           'Click the ANCHOR CHAIN to unlock its padlock.'] },
+           'Select the Brass key, then click the ANCHOR CHAIN.'] },
   crank: { name:'Crank', mono:'CRK',
     done:'From the winch crate you lift the <b>crank handle</b>, heavy and greased.',
     journal:'Took the crank handle from the winch crate.',
@@ -564,17 +571,17 @@ const STEP = {
     done:'Crank fitted, lamp housing rises — and there is the <b>prism</b>, cold and perfect. You take it.',
     journal:'Cranked the lamp housing up and took the prism.',
     hints:['The crank turns the lamp mechanism.','Up top, where the beam is born.',
-           'Click the LAMP · PRISM housing to crank it and take the prism.'] },
-  projection: { name:'Symbols ◆ ▲ ●', mono:'',
-    done:'Prism in the slot: the beam writes <b>◆ ▲ ●</b> on the wall. The order of light.',
-    journal:'Prism projection showed the order: ◆ ▲ ●.',
+           'Select the Crank, then click the LAMP housing.'] },
+  projection: { name:'Window rivets', mono:'',
+    done:'Prism in the slot: the beam makes the three window symbols glow. Count their rivets — one, two, three — to order the rings.',
+    journal:'Prism light woke the window symbols; their rivets count the ring order.',
     hints:['The prism belongs in the beam\'s path.','The slot on the wall, right of the lamp.',
-           'Click the PRISM SLOT to project the symbols.'] },
+           'Select the Prism, then click the PRISM SLOT.'] },
   dial: { name:'Exit wheel', mono:'',
-    done:'◆ ▲ ● — the rings click home, the wheel turns, and dawn pours through the door.',
-    journal:'Set the dial rings ◆ ▲ ● and turned the exit wheel. Out!',
+    done:'One rivet, two, three — the rings click home, the wheel turns, and dawn pours through the door.',
+    journal:'Counted the window rivets, set the dial rings, and turned the exit wheel. Out!',
     hints:['Three rings, one remembered order.','The DIAL DOOR on the right wall.',
-           'Open the DIAL DOOR, set ◆ ▲ ●, then turn the exit wheel.'] },
+           'Open the DIAL DOOR, order the rings by the window rivets, then turn the wheel.'] },
 };
 const EARLY = {
   screwdriver:'The toolbox is already open and empty.',
@@ -598,6 +605,8 @@ let step = 0, started = false, paused = false, ended = false;
 let totalSec = 12 * 60, remainSec = totalSec, lastTick = 0;
 let hintLevel = 0, wrongCount = 0, kpEntry = '';
 let rings = [3, 4, 2];           /* ■ ★ ● — never the answer by accident */
+let selected = '';
+const NEEDS = { radio:'screwdriver', uv:'battery', chart:'uv', chain:'brasskey', prism:'crank', projection:'prism' };
 let journalLines = [];
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot'), auto = params.get('auto');
@@ -665,8 +674,9 @@ function render() {
   const held = ITEMS.filter((id) => ORDER.indexOf(id) < step);
   $('#slots').innerHTML = ITEMS.map((id) => {
     const has = held.includes(id);
-    return '<div class="slot' + (has ? ' full' : '') + '"><span class="mono">' +
-      (has ? STEP[id].mono : '·') + '</span>' + (has ? STEP[id].name : 'empty') + '</div>';
+    return '<button type="button" class="slot' + (has ? ' full' : '') + (selected === id ? ' sel' : '') +
+      '" data-item="' + id + '" aria-pressed="' + (selected === id) + '"><span class="mono">' +
+      (has ? STEP[id].mono : '·') + '</span>' + (has ? STEP[id].name : 'empty') + '</button>';
   }).join('');
   const show = (id, on, op) => { const el = document.getElementById(id);
     if (el) el.setAttribute('opacity', on ? String(op === undefined ? 1 : op) : '0'); };
@@ -674,7 +684,9 @@ function render() {
   show('radioPanel', step < 2);
   show('battery', step === 2);
   show('uvTorch', step < 4);
-  show('uvBeam', step >= 4 && step < 6, 0.85);
+  show('uvBeam', step >= 4 && step < 6, 0.5);
+  show('uvDark', step >= 4 && step < 6, 0.42);
+  show('uvLabel', step < 4);
   show('chartCode', step >= 5);
   show('safeDoor', step < 6);
   show('safeKey', step === 6);
@@ -692,7 +704,6 @@ function render() {
     const id = b.dataset.act || (b.dataset.open === 'keypad' ? 'keypad' : 'dial');
     const idx = ORDER.indexOf(id);
     b.classList.toggle('done', idx < step);
-    b.classList.toggle('next', idx === step && started && !ended);
     if (id === 'battery') b.style.visibility = step === 2 ? 'visible' : 'hidden';
     if (id === 'brasskey') b.style.visibility = step === 6 ? 'visible' : 'hidden';
   });
@@ -710,6 +721,11 @@ function act(id, payload) {
   if (idx !== step) {                       /* early or repeated: explain, change nothing */
     wrongCount++; sfx.bad();
     msg(idx < step ? 'Done already. ' + STEP[id].journal : EARLY[id]);
+    render(); return false;
+  }
+  if (NEEDS[id] && selected !== NEEDS[id]) {
+    wrongCount++; sfx.bad();
+    msg('Select the <b>' + STEP[NEEDS[id]].name + '</b> in your pockets first, then use it here.');
     render(); return false;
   }
   if (id === 'keypad' && payload !== CODE) {
@@ -750,7 +766,7 @@ function finish(won) {
 
 function reset(minutes) {
   step = 0; ended = false; paused = false; hintLevel = 0; wrongCount = 0;
-  kpEntry = ''; rings = [3, 4, 2]; journalLines = [];
+  kpEntry = ''; rings = [3, 4, 2]; journalLines = []; selected = '';
   totalSec = (minutes || totalSec / 60) * 60; remainSec = totalSec;
   closeModals();
   $('#endVeil').classList.remove('open');
@@ -781,7 +797,7 @@ $('#kpGrid').addEventListener('click', (e) => {
 });
 function kpPress(k) {
   if (k === 'C') { kpEntry = ''; sfx.click(); }
-  else if (k === 'ENTER') { if (act('keypad', kpEntry)) { kpEntry = ''; closeModals(); } }
+  else if (k === 'ENTER') { if (act('keypad', kpEntry)) { kpEntry = ''; closeModals(); if (document.activeElement) document.activeElement.blur(); } }
   else if (kpEntry.length < 4) { kpEntry += k; tone(500 + Number(k) * 40, 0.06, 'triangle', 0.05); }
   renderKp();
 }
@@ -803,6 +819,14 @@ $$('.hot').forEach((b) => b.addEventListener('click', () => {
     openModal('dialModal'); sfx.click();
   } else act(b.dataset.act);
 }));
+$('#slots').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-item]'); if (!b) return;
+  const id = b.dataset.item;
+  if (ORDER.indexOf(id) >= step) { msg('That pocket is empty.'); return; }
+  selected = selected === id ? '' : id;
+  msg(selected ? 'Holding the <b>' + STEP[id].name + '</b>. Now use it on the room.' : 'You put it back in your pocket.');
+  sfx.click(); render();
+});
 $('#diffRow').addEventListener('click', (e) => {
   const b = e.target.closest('.diff'); if (!b) return;
   $$('.diff').forEach((d) => d.classList.toggle('sel', d === b));
@@ -829,9 +853,14 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'escape') { closeModals(); return; }
   if ($('#keypadModal').classList.contains('open')) {
-    if (/^[0-9]$/.test(k)) kpPress(k);
-    else if (k === 'enter') kpPress('ENTER');
-    else if (k === 'backspace') kpPress('C');
+    if (/^[0-9]$/.test(k)) { e.preventDefault(); kpPress(k); }
+    else if (k === 'enter' || k === ' ') {
+      e.preventDefault();
+      const focused = document.activeElement && document.activeElement.dataset
+        ? document.activeElement.dataset.kp : '';
+      kpPress(focused || 'ENTER');
+    }
+    else if (k === 'backspace') { e.preventDefault(); kpPress('C'); }
     return;
   }
   if (k === 'h') giveHint();
@@ -868,36 +897,29 @@ function pose(n, remain, journalUpTo) {
 }
 if (shot) {
   document.body.classList.add('shot');
-  if (shot === 'cover') { pose(6, 360);
-    msg('Three locks: <b>keypad safe, anchor chain, dial door</b> — clue 3814 in plain sight.'); }
+  if (shot === 'cover') { pose(0, 600); }
   else if (shot === 'uv') {
-    pose(5, 581); kpEntry = '381'; renderKp(); openModal('keypadModal');
-    msg('Violet light on the tide chart: <b>3 · 8 · 1 · 4</b>. Now the safe.');
+    pose(5, 540); selected = 'uv'; render();
+    msg(STEP.chart.done);
   } else if (shot === 'prisma') {
-    pose(11, 264); rings = [0, 1, 2];
+    pose(11, 360); rings = [0, 1, 2];
     $$('.ring').forEach((r, i) => { r.textContent = SYMS[rings[i]]; });
     openModal('dialModal'); render();
-    msg('The prism writes <b>◆ ▲ ●</b> on the wall. Set the rings, turn the wheel.');
+    msg(STEP.projection.done);
   } else if (shot === 'victory') {
-    pose(12, 187); ended = true; rings = [0, 1, 2];
-    msg('◆ ▲ ● — the rings click home, the wheel turns, and dawn pours through the door.');
-    $('#endKicker').textContent = 'DAWN OVER THE WATER';
-    $('#endTitle').textContent = 'YOU ARE OUT';
-    $('#endText').textContent = 'You step onto the gallery as the storm breaks. ' +
-      'Below, the tide is already giving the stairs back.';
-    $('#endStats').textContent = 'PUZZLES 12/12 · TIME LEFT 03:07 · WRONG MOVES 0';
-    $('#endVeil').classList.add('open'); render();
+    pose(12, 420); ended = true; rings = [0, 1, 2];
+    msg(STEP.dial.done); render();
   }
 }
 
 /* ---- autotest: ?auto=win|lose|wrong|bfs drives the real act() gate ---- */
-function solve() {
-  for (const id of ORDER) {
-    if (id === 'keypad') act('keypad', CODE);
-    else if (id === 'dial') { rings = [0, 1, 2]; act('dial', DIAL); }
-    else act(id);
-  }
+function doAct(id, payload) {
+  if (NEEDS[id]) selected = NEEDS[id];
+  if (id === 'keypad') return act('keypad', payload === undefined ? CODE : payload);
+  if (id === 'dial') return act('dial', payload === undefined ? DIAL : payload);
+  return act(id);
 }
+function solve() { for (const id of ORDER) doAct(id); }
 function reportAuto(kind, extra) {
   const el = $('#autotest');
   el.style.display = 'block';
@@ -911,51 +933,89 @@ if (auto) {
   reset(10); started = true;
   if (auto === 'win') { solve(); reportAuto('win'); }
   else if (auto === 'lose') {
-    act('screwdriver'); act('radio');
+    doAct('screwdriver'); doAct('radio');
     remainSec = 0; finish(false); reportAuto('lose');
   } else if (auto === 'wrong') {
     const before = step;
     act('chain'); act('chart'); act('dial', DIAL); act('prism');   /* all early: no-ops */
     const earlyHeld = step === before;
-    for (const id of ORDER.slice(0, 5)) act(id);
+    for (const id of ORDER.slice(0, 5)) doAct(id);
     const atSafe = step;
     act('keypad', '0000'); act('keypad', '123');                    /* wrong codes: no-ops */
     const safeHeld = step === atSafe;
     act('keypad', CODE);
-    for (const id of ORDER.slice(6, 11)) act(id);
+    for (const id of ORDER.slice(6, 11)) doAct(id);
     const atDoor = step;
     act('dial', '●▲◆'); act('dial', '■■■');                         /* wrong rings: no-ops */
     const doorHeld = step === atDoor;
     rings = [0, 1, 2]; act('dial', DIAL);
     reportAuto('wrong', 'noop=' + (earlyHeld && safeHeld && doorHeld ? 'held' : 'BROKEN'));
+  } else if (auto === 'keyboard') {
+    /* Drive the real DOM: pocket selection, hotspot clicks, Tab-focus +
+       Enter keydown on each keypad key, then the dial rings and wheel. */
+    const click = (sel) => document.querySelector(sel).click();
+    const pressEnterOn = (sel) => { const el = document.querySelector(sel);
+      el.focus(); el.dispatchEvent(new KeyboardEvent('keydown',
+        { key: 'Enter', bubbles: true, cancelable: true })); };
+    click('[data-act="screwdriver"]');
+    click('[data-act="radio"]');              /* no selection: must not advance */
+    const heldNoSelect = step === 1;
+    click('[data-item="screwdriver"]'); click('[data-act="radio"]');
+    click('[data-act="battery"]');
+    click('[data-item="battery"]'); click('[data-act="uv"]');
+    click('[data-item="uv"]'); click('[data-act="chart"]');
+    click('[data-open="keypad"]');
+    for (const d of CODE) pressEnterOn('[data-kp="' + d + '"]');
+    const displayOk = $('#kpDisplay').textContent === CODE;
+    pressEnterOn('[data-kp="ENTER"]');
+    const modalClosed = !$('#keypadModal').classList.contains('open');
+    click('[data-act="brasskey"]'); closeModals();
+    click('[data-item="brasskey"]'); click('[data-act="chain"]');
+    click('[data-act="crank"]');
+    click('[data-item="crank"]'); click('[data-act="prism"]');
+    click('[data-item="prism"]'); click('[data-act="projection"]');
+    click('[data-open="dial"]');
+    click('[data-ring="0"]'); click('[data-ring="0"]'); click('[data-ring="1"]'); click('[data-ring="1"]');
+    click('#wheelBtn');
+    reportAuto('keyboard', 'heldNoSelect=' + heldNoSelect + ' displayOk=' + displayOk +
+      ' modalClosed=' + modalClosed);
   } else if (auto === 'bfs') {
-    /* BFS over lock-count states using the same rule act() enforces:
-       the next lock (with its payload) advances; every other action self-loops. */
-    const actions = ORDER.concat(['keypad:wrong', 'dial:wrong']);
-    const trans = (s, a) => {
-      if (s >= 12) return s;
-      if (a === ORDER[s]) return s + 1;
-      return s;
-    };
-    const seen = new Set([0]), queue = [0];
-    let deadEnds = 0;
+    /* BFS driving the real act() gate: snapshot state, try every action
+       (correct, wrong payload, every pocket selection), restore. */
+    const snap = () => ({ step, selected, wrongCount, ended,
+      journalLines: journalLines.slice(), rings: rings.slice() });
+    const restore = (t) => { step = t.step; selected = t.selected;
+      wrongCount = t.wrongCount; ended = t.ended;
+      journalLines = t.journalLines.slice(); rings = t.rings.slice(); };
+    const keyOf = (t) => t.step + '|' + t.selected;
+    const start = snap();
+    const seen = new Map([[keyOf(start), start]]), queue = [start];
+    let deadEnds = 0, transitions = 0;
     while (queue.length) {
-      const s = queue.shift();
+      const cur = queue.shift();
       let canProgress = false;
-      for (const a of actions) {
-        const t = trans(s, a);
-        if (t > s) canProgress = true;
-        if (!seen.has(t)) { seen.add(t); queue.push(t); }
+      const tries = [];
+      for (const id of ORDER) tries.push(() => doAct(id));
+      tries.push(() => doAct('keypad', '0000'));
+      tries.push(() => doAct('dial', '■■■'));
+      for (const id of ITEMS) tries.push(() => { selected = id; });
+      tries.push(() => { selected = ''; });
+      for (const run of tries) {
+        restore(cur); run(); transitions++;
+        const next = snap();
+        if (next.step > cur.step) canProgress = true;
+        if (!seen.has(keyOf(next))) { seen.set(keyOf(next), next); queue.push(next); }
       }
-      if (s < 12 && !canProgress) deadEnds++;
+      if (cur.step < 12 && !canProgress) deadEnds++;
     }
-    step = 0; render();
-    reportAuto('bfs', 'reachable=' + seen.size + '/13 victory=' +
-      (seen.has(12) ? 'yes' : 'no') + ' softlocks=' + deadEnds);
+    const victory = Array.from(seen.values()).some((t) => t.step >= 12);
+    restore(start); render();
+    reportAuto('bfs', 'states=' + seen.size + ' transitions=' + transitions +
+      ' victory=' + (victory ? 'yes' : 'no') + ' softlocks=' + deadEnds);
   }
 }
 render();
-window.__tidevault = { act, ORDER, get step() { return step; },
+window.__tidevault = { act, ORDER, get step() { return step; }, get selected() { return selected; },
   get state() { return $('#stage').dataset.state; }, errors };
 </script>
 </body>

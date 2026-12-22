@@ -11,7 +11,10 @@ exit wheel before the water takes the stairs.
 
 **The chain:** screwdriver → radio panel → battery → UV torch → tide-chart
 code **3814** → keypad safe → brass key + keeper's note → anchor chain →
-crank → prism → projected symbols **◆ ▲ ●** → three dial rings + exit wheel.
+crank → prism → window symbols ordered by their rivets (one, two, three,
+visible from the first second) → three dial rings + exit wheel.
+Items must be selected in the pockets, then used on the room; no hotspot
+is ever highlighted as the next move — hints are the only guide.
 The three big labelled locks anchor the room: **KEYPAD SAFE** (left),
 **ANCHOR CHAIN** (centre), **DIAL DOOR** (right).
 
