@@ -402,7 +402,10 @@ function pose(n, remain, journalUpTo) {
 }
 if (shot) {
   document.body.classList.add('shot');
-  if (shot === 'cover') { pose(0, 600); }
+  if (shot === 'cover') {
+    pose(7, 450); selected = 'brasskey'; render();
+    msg(STEP.brasskey.done);
+  }
   else if (shot === 'uv') {
     pose(5, 540); selected = 'uv'; render();
     msg(STEP.chart.done);
@@ -412,8 +415,8 @@ if (shot) {
     openModal('dialModal'); render();
     msg(STEP.projection.done);
   } else if (shot === 'victory') {
-    pose(12, 420); ended = true; rings = [0, 1, 2];
-    msg(STEP.dial.done); render();
+    pose(12, 420); rings = [0, 1, 2];
+    msg(STEP.dial.done); finish(true);
   }
 }
 

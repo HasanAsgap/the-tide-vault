@@ -5,7 +5,7 @@
   {
    "file": "screenshots/01-cover.png",
    "pose": "?shot=cover",
-   "shows": "Opening room: three labelled locks, window symbols with one two three rivets in plain sight, empty pockets."
+   "shows": "Mid-chain room: three labelled locks, rivet clue in plain sight, pockets 4/6, brass key selected, tide 25% visible."
   },
   {
    "file": "screenshots/02-uv-keypad.png",
@@ -20,7 +20,7 @@
   {
    "file": "screenshots/04-victory.png",
    "pose": "?shot=victory",
-   "shows": "Rings set, exit door open to dawn light, all 12 progress pips lit."
+   "shows": "YOU ARE OUT card over the room: puzzles 12/12, time left, stars, exit door open to dawn."
   }
  ],
  "size": {
